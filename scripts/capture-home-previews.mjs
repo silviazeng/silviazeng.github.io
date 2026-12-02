@@ -41,6 +41,15 @@ const sweep = async (pg, sel, from, to, ms) => {
     await wait(pg, 80)
   }
 }
+// Same, in fractions of the slider's own min..max, so it works on any scale.
+const sweepFrac = async (pg, sel, from, to, ms) => {
+  const r = await pg
+    .locator(sel)
+    .first()
+    .evaluate((el) => [Number(el.min || 0), Number(el.max || 100)])
+    .catch(() => [0, 100])
+  return sweep(pg, sel, r[0] + (r[1] - r[0]) * from, r[0] + (r[1] - r[0]) * to, ms)
+}
 const orbit = async (pg, sel, dx, ms) => {
   const box = await pg.locator(sel).first().boundingBox()
   if (!box) return wait(pg, ms)
@@ -71,13 +80,13 @@ const PAGES = {
   },
   radio: {
     url: "radio-3d.html",
-    themed: true,
     setup: (pg) => click(pg, `#lang-${LANG}`),
     film: async (pg) => {
-      await orbit(pg, "canvas", 220, 2400)
-      await sweep(pg, 'input[type="range"]', 20, 85, 2400)
-      await sweep(pg, 'input[type="range"]', 85, 20, 1600)
-      await orbit(pg, "canvas", -220, 1800)
+      // Open on the default view (the house) before the frequency moves.
+      await wait(pg, 2500)
+      await sweepFrac(pg, 'input[type="range"]', 0.5, 0.9, 2200)
+      await sweepFrac(pg, 'input[type="range"]', 0.9, 0.15, 3000)
+      await sweepFrac(pg, 'input[type="range"]', 0.15, 0.5, 2000)
     },
   },
   starmap: {

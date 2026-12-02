@@ -6,7 +6,7 @@
 <title>Radio Spectrum in 3D</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Albert+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Albert+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Design: miniature town at dusk.
    1. The stage is a film frame: a crafted diorama photographed at blue hour. Everything around it is a caption under that frame.
@@ -19,8 +19,8 @@
   --sig-a:#63a9ff; --sig-b:#ffa14a; --bad:#ff5b50; --good:#8fe6b4;
   /* 3D stage tones */
   --screen:#0d1426; --deep:#15223f; --grat:#46526e; --well:#080b12;
-  --font-display:"Brygada 1918","Iowan Old Style","Palatino Linotype",Palatino,"Songti SC","Noto Serif CJK SC",Georgia,serif;
-  --font-body:"Albert Sans","Avenir Next","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;
+  --font-display:"Brygada 1918","Noto Serif SC","Iowan Old Style","Palatino Linotype",Palatino,"Songti SC","Source Han Serif SC","Noto Serif CJK SC",Georgia,serif;
+  --font-body:"Albert Sans","Noto Sans SC","Avenir Next","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;
   --font-num:var(--font-body);
   color-scheme:dark;
 }
@@ -248,7 +248,7 @@ button.bit:hover{border-color:rgba(242,233,216,.6)}
 const $ = s => document.querySelector(s);
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const FONT = '"Albert Sans","Avenir Next","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif';
+const FONT = '"Albert Sans","Noto Sans SC","Avenir Next","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif';
 const TAU = Math.PI * 2;
 
 /* ---------- 语言 ---------- */
@@ -282,8 +282,8 @@ const camera = new THREE.PerspectiveCamera(FOV, 5/4, 0.1, 400);
 /* Blue hour: a cool sky fills the shade, the last warm light rakes in low from the left and throws long shadows */
 scene.add(new THREE.HemisphereLight(0x86abe6, 0x2b2430, .8));
 const sun = new THREE.DirectionalLight(0xffb98a, .8); sun.position.set(-13, 7.5, 6.5);
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
-(function(c){ c.left = -15; c.right = 15; c.top = 15; c.bottom = -15; c.near = 1; c.far = 50; })(sun.shadow.camera);
+sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.0008; sun.shadow.normalBias = .04; sun.shadow.autoUpdate = false;
+(function(c){ c.left = -13.5; c.right = 13.5; c.top = 13.5; c.bottom = -13.5; c.near = 1; c.far = 50; })(sun.shadow.camera);
 scene.add(sun);
 scene.fog = new THREE.FogExp2(0x1d2a52, .011);
 /* The backdrop behind the model: deep blue above, one warm band where the sun went down */
@@ -299,8 +299,8 @@ function skyTex(stops, stars){
   const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearFilter; return t;
 }
 const SKY = skyTex([[0, '#070c22'], [.12, '#0d1838'], [.22, '#1c2f5e'], [.275, '#3d5384'], [.305, '#8e8a96'], [.325, '#e2a678'], [.345, '#ee9a5c'], [.37, '#a8604e'], [.41, '#4a3a52'], [.48, '#1c2340'], [.7, '#10162a'], [1, '#090c17']], 70);
-/* a quieter sky for the diagram scenes, so the orange and blue ribbons own the frame */
-const SKY_Q = skyTex([[0, '#070c22'], [.25, '#0f1c40'], [.42, '#21335c'], [.5, '#4d5068'], [.535, '#86604f'], [.57, '#4a3d50'], [.66, '#1b2240'], [1, '#0a0e19']], 50);
+/* the same dusk seen from higher up: the horizon sits near the top of the frame, clear of the diagrams */
+const SKY_HI = skyTex([[0, '#0d1838'], [.04, '#1c2f5e'], [.075, '#3d5384'], [.097, '#8e8a96'], [.112, '#dca077'], [.127, '#e3935b'], [.15, '#9a5a4c'], [.19, '#4a3a52'], [.28, '#1f2746'], [.55, '#121930'], [1, '#090c17']], 0);
 scene.background = SKY;
 let root = new THREE.Group(); scene.add(root);
 const orbit = {az:0, el:.5, target:new THREE.Vector3(), fitW:14, fitH:8, goal:null};
@@ -353,6 +353,7 @@ function clearRoot(){
     if(o.material){ (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if(m.map && !KEEP.has(m.map)) m.map.dispose(); m.dispose(); }); }
   });
   scene.remove(root); root = new THREE.Group(); scene.add(root);
+  sun.shadow.needsUpdate = true;
 }
 /* 屏幕上的标注：先描一圈屏幕底色保证清晰，再加一层很轻的同色柔光，最后是锐利的字 */
 function label(text, color, h, weight){
@@ -387,7 +388,7 @@ function bandTex(){
   const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 64);
   gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 4, 64);
-  return (_bandTex = new THREE.CanvasTexture(c));
+  _bandTex = new THREE.CanvasTexture(c); KEEP.add(_bandTex); return _bandTex;
 }
 function dotTex(){
   if(_dotTex) return _dotTex;
@@ -395,7 +396,7 @@ function dotTex(){
   const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-  return (_dotTex = new THREE.CanvasTexture(c));
+  _dotTex = new THREE.CanvasTexture(c); KEEP.add(_dotTex); return _dotTex;
 }
 /* 发光的线：实心的芯，外面套一层只画背面的加色光晕 */
 function tube(a, b, r, color, opacity){
@@ -469,7 +470,6 @@ function plinth(w, d, kind){
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, th, d), [side, side, top, side, side, side]); m.position.y = -th / 2; m.receiveShadow = true;
   const g = new THREE.Group(); g.add(m); root.add(g); return g;
 }
-const gridFloor = size => plinth(size, size, 'grid');
 /* window tiles: one texture for paint (dark panes), one for light (lit panes) */
 let _win = null;
 function winTex(){
@@ -494,12 +494,34 @@ function litBlock(w, h, d, color, cell, seed){
   const side = new THREE.MeshStandardMaterial({color:col(color), map:t.map, emissive:0xffffff, emissiveMap:t.em, emissiveIntensity:1, roughness:.9}), top = matte(color);
   return shade(new THREE.Mesh(geo, [side, side, top, top, side, side]));
 }
-function tree(x, z, s){
+function tree(x, z, s, par){
   const g = new THREE.Group(), leaf = matte('#4a6a62', true);
   const tr = shade(new THREE.Mesh(new THREE.CylinderGeometry(.05 * s, .07 * s, .5 * s, 6), matte('#5b4a44'))); tr.position.y = .25 * s; g.add(tr);
   const c1 = shade(new THREE.Mesh(new THREE.ConeGeometry(.5 * s, 1.1 * s, 7), leaf)); c1.position.y = .95 * s; g.add(c1);
   const c2 = shade(new THREE.Mesh(new THREE.ConeGeometry(.36 * s, .9 * s, 7), leaf)); c2.position.y = 1.55 * s; g.add(c2);
-  g.position.set(x, 0, z); g.rotation.y = x * 1.7 + z; root.add(g); return g;
+  g.position.set(x, 0, z); g.rotation.y = x * 1.7 + z; (par || root).add(g); return g;
+}
+/* a pool of coloured light on the ground under something that glows */
+function pool(w, d, color, op){
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({map:bandTex(), color:col(color), transparent:true, opacity:op == null ? .28 : op, blending:THREE.AdditiveBlending, depthWrite:false, fog:false}));
+  m.rotation.x = -Math.PI / 2; m.userData.op = m.material.opacity; return m;
+}
+/* a small transmitter mast with a red beacon. The foot is at the group origin */
+function pylon(h){
+  const g = new THREE.Group();
+  const m = shade(new THREE.Mesh(new THREE.CylinderGeometry(.04, .13 * h, h, 4), matte('#ddd5c8', true))); m.position.y = h / 2; m.rotation.y = Math.PI / 4; g.add(m);
+  const f = shade(new THREE.Mesh(new THREE.BoxGeometry(.3 * h, .08, .3 * h), matte('#8d93a6'))); f.position.y = .04; g.add(f);
+  const b = glowDot(.06, '#ff4a3c'); b.position.y = h + .08; g.add(b);
+  return g;
+}
+/* a small house with a lit window */
+function hut(w, h, d){
+  const g = new THREE.Group();
+  const b = shade(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), matte('#d6cec0'))); b.position.y = h / 2; g.add(b);
+  const r = shade(new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * .78, h * .55, 4), matte('#9c5347', true))); r.position.y = h * 1.27; r.rotation.y = Math.PI / 4; r.scale.set(1, 1, d / w); g.add(r);
+  const p1 = pane(w * .3, h * .34, '#ffd08a', .3); p1.position.set(-w * .18, h * .55, d / 2 + .01); g.add(p1);
+  const p2 = pane(d * .3, h * .34, '#ffb85e', .3); p2.rotation.y = -Math.PI / 2; p2.position.set(-w / 2 - .01, h * .55, 0); g.add(p2);
+  return g;
 }
 function beacon(x, y, z, r){ const b = glowDot(r, '#ff4a3c'); b.position.set(x, y, z); root.add(b); return b; }
 /* a lit pane with a soft bloom in front of it: windows and screens */
@@ -662,7 +684,7 @@ const chWave = (function(){
     }else if(f.ctx === 'desk'){
       laptop(-4.2, -2.4, u); phone(3.6, 3, u); mug(-2.6, 2.8, u);
     }else{
-      blk(u(.24), u(.04), u(.15), 0, 0, 0, '#e9e2d4');
+      blk(u(.24), u(.04), u(.15), 0, 0, 0, '#b9b3a8');
       laptop(-4.6, -2.7, u); phone(.9, 3.6, u); mug(-2.6, 2.6, u);
     }
   }
@@ -676,7 +698,7 @@ const chWave = (function(){
     free:true,
     views:[
       {name:['斜看', 'Angled'], az:-.3, el:.62, cap:['电波从天线向四周一圈圈传开，周围的物体和波纹按同一比例画', 'Waves spread out from the antenna in rings. Objects nearby share the same scale']},
-      {name:['从上往下看', 'From above'], az:0, el:1.36, fitW:18.5, fitH:15.5, target:V(.7, 0, -.6), cap:['相邻两圈之间的距离就是波长，和旁边物体的大小对比', 'The gap between two rings is the wavelength. Compare it with the objects nearby']}
+      {name:['从上往下看', 'From above'], az:0, el:1.36, fitW:18.5, fitH:16.4, target:V(.7, 0, -1.1), cap:['相邻两圈之间的距离就是波长，和旁边物体的大小对比', 'The gap between two rings is the wavelength. Compare it with the objects nearby']}
     ],
     task:{text:['把频率先拉到最低的 1 MHz，再拉到最高的 2.4 GHz，对比波纹和周围物体的大小', 'Drag the frequency down to 1 MHz, then up to 2.4 GHz, and compare the rings with the objects around them'],
           reveal:['频率越高，波长越短：1 MHz 的波长跨过几个足球场，2.4 GHz 的波长比手机还短。天线的尺寸跟着波长走，高频设备的天线可以做得很小；小天线接住的能量也少，所以同样条件下高频传得近一些', 'Higher frequency means shorter wavelength: at 1 MHz one wave spans several football pitches, at 2.4 GHz it is shorter than a phone. Antenna size follows wavelength, so high-frequency devices can use tiny antennas. A small antenna also catches less energy, so under the same conditions a higher frequency reaches less far']},
@@ -705,7 +727,7 @@ const chWave = (function(){
       beacon(0, 2.58, 0, .07);
       const glow = new THREE.PointLight(col(C.a), .9, 7, 2); glow.position.set(0, 1.1, 0); root.add(glow);
       charge = glowDot(.2, C.b); root.add(charge);
-      addLabel(f.ctx === 'router' ? T('路由器', 'Router') : T('天线', 'Antenna'), C.ink, .6, -.5, 4.2, 0);
+      addLabel(f.ctx === 'router' ? T('路由器', 'Router') : T('天线', 'Antenna'), C.ink, .6, -.3, 5, 0);
       const x0 = 2.4, y = 1.3;
       root.add(tube(V(x0, y, 0), V(x0 + f.ls, y, 0), .06, C.b));
       root.add(tube(V(x0, y, 0), V(x0, .1, 0), .035, C.b)); root.add(tube(V(x0 + f.ls, y, 0), V(x0 + f.ls, .1, 0), .035, C.b));
@@ -713,12 +735,12 @@ const chWave = (function(){
       const wl = addLabel(T('波长', 'Wavelength: ') + tx(f.lam), C.b, .62, x0 + Math.max(f.ls / 2, T(1.8, 3)), y + .5, -1.1, 700); wl.renderOrder = 11;
     },
     tick(t){
-      const pos = geo.attributes.position, cl = geo.attributes.color, k = TAU / F[st.fi].ls, w = k * VEL;
+      const pos = geo.attributes.position, cl = geo.attributes.color, k = TAU / F[st.fi].ls, w = k * VEL, pw = clamp(F[st.fi].ls * .75, 1.1, 5);
       for(let i = 0; i < pos.count; i++){
         const r = rs[i], env = Math.min(1, r / .7) / (1 + .12 * r), y = A * env * Math.sin(k * r - w * t);
         pos.setY(i, y);
         const q = clamp(y / A * 1.5 + .12, 0, 1);
-        const q4 = q * q * q * q, e = q * q * (.5 + .4 * q) * ef[i], c = q4 * q4 * .26 * ef[i];
+        const qp = Math.pow(q, pw), e = qp * (.55 + .4 * q) * ef[i], c = qp * qp * qp * .2 * ef[i];
         cl.setXYZ(i, cA.r * e + c, cA.g * e + c, cA.b * e + c);
       }
       pos.needsUpdate = true; cl.needsUpdate = true;
@@ -788,7 +810,12 @@ const chMod = (function(){
       $('#m-d').addEventListener('input', e => { st.d = +e.target.value; this.readout(); });
     },
     build(){
-      names = []; grid = gridFloor(18); grid.position.y = YO - 1.5; root.add(grid);
+      names = []; grid = plinth(21.5, 12.4, 'grid'); grid.position.set(-1.2, YO - 1.5, -.3);
+      /* each wave throws its own light on the base. The sound comes from a little studio, the signal leaves by the mast */
+      [[ZS, C.b, .26], [0, C.ink, .12], [ZO, C.a, .3]].forEach(q => { const pl = pool(14.6, 2.6, q[1], q[2]); pl.position.set(1.2, .02, q[0] + .3); grid.add(pl); });
+      const hs = hut(1.25, .95, 1.05); hs.position.set(9.9, 0, ZS + .3); grid.add(hs);
+      const ms = pylon(2.3); ms.position.set(9.9, 0, ZO + .3); grid.add(ms);
+      tree(-9.2, -5, .9, grid); tree(-8.3, -5.4, .6, grid); tree(10, -5.2, .75, grid); tree(-9.4, 5.3, .7, grid);
       rMsg = ribbon(N, .7, C.b); rCar = ribbon(N, .7, C.muted, .8); rOut = ribbon(N, .7, C.a);
       envU = envLine(); envL = envLine();
       marks = [mark(true), mark(true), mark(false), mark(false)];
@@ -839,14 +866,14 @@ const chMod = (function(){
 const chBand = (function(){
   const st = {rate:1, view:0, done:false};
   const HARM = [1, 3, 5, 7], N = 520, X0 = -7, X1 = 5.4, AMP = .9, ZF = f => 2.5 - f * .33;
-  let rSum, rC = [];
+  let rSum, rC = [], pools = [];
   return {
     id:'bandwidth', tab:['带宽', 'Bandwidth'], title:['传得越快，占的频带越宽', 'Faster data needs a wider band'],
     src:['后面会用到：数据塞得越多，占的频谱越宽', 'Used later: more data takes up more spectrum'],
     text:['任何信号都可以拆成许多频率不同的纯波。信号变化越快，拆出来的纯波频率越高，在频率轴上铺得越开。铺开的这一段宽度叫带宽。',
           'Any signal can be split into many pure waves of different frequencies. The faster the signal changes, the higher those frequencies go and the wider they spread. That spread is the bandwidth.'],
     terms:[['带宽', 'bandwidth'], ['频谱', 'spectrum'], ['数据速率', 'data rate']],
-    cam:{az:-.5, el:.6, fitW:19.5, fitH:12, target:V(1.2, .2, -1.4)},
+    cam:{az:-.5, el:.6, fitW:19.5, fitH:13.6, target:V(.5, -.2, -.5)},
     free:true,
     views:[
       {name:['斜看', 'Angled'], az:-.5, el:.6, cap:['最前面是数据信号，后面一排是它拆出来的纯波', 'The data signal is in front. Behind it are the pure waves it is made of']},
@@ -865,6 +892,13 @@ const chBand = (function(){
     },
     bind(){ $('#b-r').addEventListener('input', e => { st.rate = +e.target.value; rerender(this); }); },
     build(){
+      const base = plinth(18.4, 14.6, 'grid'); base.position.set(.5, -1.5, -1.9);
+      pools = [pool(12.6, 2.8, C.a, .3)].concat(HARM.map(() => pool(12.6, 1.5, C.b, .2)));
+      pools[0].position.set(-.8, -1.48, 3.9); HARM.forEach((n, i) => pools[i + 1].position.set(-.8, -1.48, ZF(n * st.rate)));
+      pools.forEach(q => root.add(q));
+      /* the frequency axis is a raised kerb: the bars stand on it like a skyline */
+      const kerb = shade(new THREE.Mesh(new THREE.BoxGeometry(2, .56, 11.4), matte('#3d4763'))); kerb.position.set(6.95, -1.22, (ZF(0) + ZF(30)) / 2); root.add(kerb);
+      tree(-7.2, -6.2, .9, base); tree(-6.3, -6.6, .6, base); tree(-7.6, 6.3, .7, base);
       rSum = ribbon(N, .8, C.a);
       rC = HARM.map(() => ribbon(N, .42, C.b, .85));
       // 频率轴与频谱柱
@@ -883,7 +917,7 @@ const chBand = (function(){
     tick(t){
       const s = t * .05, r = st.rate * 1.5;
       const fv = (st.view === 2 || (!orbit.goal && Math.abs(orbit.az - 1.46) < .3)) ? .08 : 1;
-      fadeRibbon(rSum, fv); rC.forEach(m => fadeRibbon(m, fv));
+      fadeRibbon(rSum, fv); rC.forEach(m => fadeRibbon(m, fv)); pools.forEach(q => { q.material.opacity = q.userData.op * fv; });
       setRibbon(rSum, X0, X1, 3.9, u => { let y = 0; for(let i = 0; i < HARM.length; i++) y += 4 / (Math.PI * HARM[i]) * Math.sin(TAU * HARM[i] * r * (u + s)); return AMP * y; });
       HARM.forEach((n, i) => setRibbon(rC[i], X0, X1, ZF(n * st.rate), u => AMP * 4 / (Math.PI * n) * Math.sin(TAU * n * r * (u + s))));
     },
@@ -928,7 +962,12 @@ const chNoise = (function(){
       $('#n-s').addEventListener('input', e => { st.sig = +e.target.value; rerender(this); });
     },
     build(){
-      const grid = gridFloor(18); grid.position.y = -2.2; root.add(grid);
+      const grid = plinth(19.4, 9.6, 'grid'); grid.position.set(1, -2.2, -.2);
+      const p1 = pool(14.6, 2.6, C.a, .3); p1.position.set(-1, .02, -2.2); grid.add(p1);
+      const p2 = pool(14.6, 2.6, C.ink, .1); p2.position.set(-1, .02, 1.8); grid.add(p2);
+      /* the decision line is held up by two posts */
+      [-7.3, 7.3].forEach(x => { const po = shade(new THREE.Mesh(new THREE.CylinderGeometry(.05, .07, 2.2, 8), matte('#cfc8ba'))); po.position.set(x, -1.1, 1.6); root.add(po); });
+      tree(-8, -4, .8, grid); tree(-7.2, -4.3, .55, grid); tree(8.6, -4.1, .7, grid);
       const sent = ribbon(N, .8, C.a), got = ribbon(N, .8, C.ink, .85, .2);
       setRibbon(sent, X0, X1, -2.4, u => AMP * sv(Math.min(N - 1, Math.floor(u * N))));
       setRibbon(got, X0, X1, 1.6, u => AMP * clamp(rx(Math.min(N - 1, Math.floor(u * N))), -3.4, 3.4));
@@ -938,6 +977,8 @@ const chNoise = (function(){
         const i = b * P + P / 2, v = rx(i), ok = v * sv(i) > 0, x = X0 + (X1 - X0) * (i / (N - 1));
         const d = glowDot(ok ? .16 : .24, ok ? C.good : C.bad);
         d.position.set(x, AMP * clamp(v, -3.4, 3.4), 2.15); root.add(d);
+        /* every reading is a pin stuck in the base */
+        const len = d.position.y + 2.2; if(len > .1){ const pin = shade(new THREE.Mesh(new THREE.CylinderGeometry(.022, .022, len, 6), matte(ok ? '#cfd6cf' : '#e0b6ae'))); pin.position.set(x, -2.2 + len / 2, 2.15); root.add(pin); }
       }
       addLabel(T('发出的 16 位数据', '16 bits sent'), C.a, .55, -4.2, 1.7, -2.4);
       addLabel(T('收到的信号', 'Signal received'), C.ink, .55, 3.6, -2.6, 2.6);
@@ -968,7 +1009,7 @@ const ch1 = (function(){
   const st = {fb:99.7, pb:1, view:0, done:false};
   const SIG = .06, DEV = .05, FA = 99.5, NX = 96, NZ = 36, H = 2.6, HALF = .1;
   const fx = f => (f - 99.8) * 10;
-  let geo, front, bLab, cA, cB, cBad, cBase, leak, J0, J1;
+  let geo, front, bLab, cA, cB, cBad, cBase, leak, J0, J1, skF, skB;
   function erf(x){ const s = x < 0 ? -1 : 1; x = Math.abs(x); const t = 1 / (1 + .3275911 * x);
     return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - .284496736) * t + .254829592) * t * Math.exp(-x * x)); }
   function inWin(c){ const k = 1 / (SIG * Math.SQRT2); return .5 * (erf((FA + HALF - c) * k) - erf((FA - HALF - c) * k)); }
@@ -978,6 +1019,7 @@ const ch1 = (function(){
     bLab = addLabel(T('B 台 ', 'B ') + st.fb.toFixed(2) + ' MHz', C.b, .62, Math.min(Math.max(fx(st.fb) + 1.6, .4), 4.2), Math.sqrt(st.pb) * H + 1.45, 3);
   }
   return {
+    liveShadow:true,
     id:'spectrum', tab:['频谱', 'Spectrum'], title:['电台之间必须留空', 'Stations need gaps'],
     src:['对应原文：想要 99.5 MHz 的电台，就得确保 99.7 MHz 没被占用', 'From the story: a station at 99.5 MHz needs 99.7 MHz to be empty'],
     text:['一个电台占的是一小段频率，不是一个点。两个电台靠得太近，B 台的信号会漏进收音机收听 A 台的窗口，这就是干扰。所以一段频谱里能并排的电台数量有上限。',
@@ -1003,8 +1045,17 @@ const ch1 = (function(){
       cA = col(C.a); cB = col(C.b); cBad = col(C.bad); cBase = col(C.deep);
       geo = new THREE.PlaneGeometry(12, 6, NX, NZ); geo.rotateX(-Math.PI / 2);
       geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 3), 3));
-      root.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({vertexColors:true, side:THREE.DoubleSide})));
-      root.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({wireframe:true, color:col(C.ink), transparent:true, opacity:.1, blending:THREE.AdditiveBlending, depthWrite:false})));
+      const base = plinth(14.6, 9.8, 'plain'); base.position.set(0, -.02, .75);
+      /* the spectrum is a piece of terrain: a matte landform under the dusk light, with the two stations glowing on its slopes */
+      root.add(shade(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({color:0x3b4662, roughness:.95, metalness:0, side:THREE.DoubleSide}))));
+      const lit = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({vertexColors:true, side:THREE.DoubleSide, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, fog:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1}));
+      lit.renderOrder = 1; root.add(lit);
+      /* cut faces at the front and back, like the edge of a terrain model */
+      const skirt = () => { const g = new THREE.BufferGeometry(), ix = []; for(let j = 0; j < NX; j++){ const q = j * 2; ix.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
+        g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((NX + 1) * 6), 3)); g.setIndex(ix);
+        const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color:0x2c3550, side:THREE.DoubleSide})); m.frustumCulled = false; root.add(m); return m; };
+      skF = skirt(); skB = skirt();
+      tree(-6.6, -3.4, .7, base); tree(6.7, -3.6, .8, base); tree(6.1, -3.9, .5, base);
       const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(new Float32Array((NX + 1) * 3), 3));
       front = new THREE.Line(fg, new THREE.LineBasicMaterial({color:col(C.ink)})); root.add(front);
       [.035, -.035].forEach(dy => { const l = new THREE.Line(fg, front.material); l.position.y = dy; root.add(l); });   // 当前这一条频谱线描粗
@@ -1027,7 +1078,7 @@ const ch1 = (function(){
       bLab = null; setB();
     },
     tick(t){
-      const pos = geo.attributes.position, cl = geo.attributes.color, fp = front.geometry.attributes.position;
+      const pos = geo.attributes.position, cl = geo.attributes.color, fp = front.geometry.attributes.position, sf = skF.geometry.attributes.position, sb = skB.geometry.attributes.position;
       const sp = Math.sqrt(st.pb), k2 = 1 / (2 * SIG * SIG);
       let idx = 0;
       for(let i = 0; i <= NZ; i++){
@@ -1041,11 +1092,13 @@ const ch1 = (function(){
           const s = a + b + 1e-6, w = Math.min(1, s * 1.5);
           let r = (a * cA.r + b * cB.r) / s, g = (a * cA.g + b * cB.g) / s, bl = (a * cA.b + b * cB.b) / s;
           if(Math.abs(f - FA) < HALF){ const q = Math.min(1, b * 3) * Math.min(1, 1.6 * b / s); r += (cBad.r - r) * q; g += (cBad.g - g) * q; bl += (cBad.b - bl) * q; }
-          cl.setXYZ(idx, cBase.r + (r - cBase.r) * w, cBase.g + (g - cBase.g) * w, cBase.b + (bl - cBase.b) * w);
-          if(i === NZ) fp.setXYZ(j, -6 + 12 * j / NX, y + .01, 3.01);
+          const lw = w * (.6 + .4 * i / NZ) * .9;
+          cl.setXYZ(idx, r * lw, g * lw, bl * lw);
+          if(i === NZ){ const x = -6 + 12 * j / NX; fp.setXYZ(j, x, y + .01, 3.01); sf.setXYZ(j * 2, x, -.02, 3); sf.setXYZ(j * 2 + 1, x, y, 3); }
+          if(i === 0){ const x = -6 + 12 * j / NX; sb.setXYZ(j * 2, x, -.02, -3); sb.setXYZ(j * 2 + 1, x, y, -3); }
         }
       }
-      pos.needsUpdate = true; cl.needsUpdate = true; fp.needsUpdate = true;
+      pos.needsUpdate = true; cl.needsUpdate = true; fp.needsUpdate = true; sf.needsUpdate = true; sb.needsUpdate = true; geo.computeVertexNormals();
       const lp = leak.geometry.attributes.position, cb0 = st.fb + DEV * Math.sin(2.7 * t + 1.3);
       for(let j = J0; j <= J1; j++){
         const f = 99.2 + 1.2 * j / NX, x = -6 + 12 * j / NX, yb = H * sp * Math.exp(-(f - cb0) * (f - cb0) * k2), k = (j - J0) * 2;
@@ -1136,13 +1189,14 @@ const ch2 = (function(){
       const top = glowDot(.24, C.a); top.position.copy(TX); root.add(top);
       addLabel(T('发射塔', 'Tower'), C.ink, .62, -7, 4.2, 0);
       /* the phone: a dark slab with a glowing screen */
-      const ph = shade(new THREE.Mesh(new THREE.BoxGeometry(.64, 1.24, .12), new THREE.MeshStandardMaterial({color:0x1d2233, roughness:.5}))); ph.position.set(7, .62, 0); ph.rotation.y = .25; root.add(ph);
-      const scr = pane(.54, 1.08, '#c4dbff', .3); scr.position.z = .04; ph.add(scr);
+      const ph = shade(new THREE.Mesh(new THREE.BoxGeometry(1, 1.9, .16), new THREE.MeshStandardMaterial({color:0x1d2233, roughness:.5}))); ph.position.set(7, .98, 0); ph.rotation.y = .3; root.add(ph);
+      const scr = pane(.86, 1.7, '#bcd5ff', .26); scr.position.z = .06; ph.add(scr);
+      const std = shade(new THREE.Mesh(new THREE.CylinderGeometry(.62, .7, .06, 20), matte('#8d93a6'))); std.position.set(7, .03, 0); root.add(std);
       const pl = new THREE.PointLight(0x9cc3ff, 1.1, 4.5, 2); pl.position.set(7.1, .7, .9); root.add(pl);
-      ring = new THREE.Mesh(new THREE.TorusGeometry(.55, .045, 8, 32), new THREE.MeshBasicMaterial({color:col(C.a), transparent:true, opacity:.9}));
-      ring.position.copy(RX); ring.rotation.y = Math.PI / 2; root.add(ring);
+      ring = new THREE.Mesh(new THREE.TorusGeometry(1.05, .05, 8, 48), new THREE.MeshBasicMaterial({color:col(C.a), transparent:true, opacity:.9, fog:false}));
+      ring.position.set(RX.x, .09, RX.z); ring.rotation.x = Math.PI / 2; root.add(ring);
       [[-9.4, -8.6, .9], [-8.3, -6, .7], [-9.6, 4, .8], [-9, 5.2, .55], [-6.4, 8.6, .85], [0, 8.9, .6], [8.6, -8.6, .9], [9.5, -4.2, .65], [9.4, 3.6, .8], [8.5, 8.4, .6], [-.6, -8.9, .7], [7.6, -6.6, .55]].forEach(q => tree(q[0], q[1], q[2]));
-      addLabel(T('手机', 'Phone'), C.ink, .62, 7, 2.05, 0);
+      addLabel(T('手机', 'Phone'), C.ink, .62, 7, 2.75, 0);
       root.add(tube(TX, RX, .04, C.a));
       pulses = [{pts:[TX, RX], len:L0, mesh:null, c:C.a}];
       for(let k = 0; k < BLD.length; k++){
@@ -1167,7 +1221,7 @@ const ch2 = (function(){
         else if(d < p.l1) p.mesh.position.lerpVectors(p.pts[0], p.pts[1], d / p.l1);
         else p.mesh.position.lerpVectors(p.pts[1], p.pts[2], (d - p.l1) / (p.len - p.l1));
       });
-      ring.scale.setScalar(1 + glow * .9);
+      ring.scale.setScalar(1 + glow * .7);
     },
     readout(){
       const r = RATES[st.ri], Tb = 1 / r, q = stats(), rs = r < 1 ? r * 1000 + ' kbps' : r + ' Mbps';
@@ -1276,21 +1330,22 @@ const ch3 = (function(){
       const sh = st.shown, tr = trace(sh), done = sh === TT;
       const okAll = done && tr.bits.slice(0, 8).every((b, i) => b === MSG[i]);
       const hi = done ? (okAll ? C.good : C.bad) : C.a;
-      const grid = gridFloor(18); grid.position.y = -.02; root.add(grid);
+      const grid = plinth(17.4, 9.2, 'grid'); grid.position.set(-.8, -.02, 0);
+      tree(-8.8, -3.9, .7, grid); tree(7.4, -3.9, .8, grid); tree(6.7, -4.2, .5, grid);
       for(let k = 0; k < 4; k++) addLabel(NAMES[k], C.ink, .6, X(0) - 1.25, .3, Z(k), 500);
       addLabel(T('前两位', 'last 2 bits'), C.muted, .48, X(0) - 1.25, .3, Z(0) - 1.2, 500);
       for(let t = 1; t <= TT; t++) addLabel(String(t), t <= sh ? C.ink : C.muted, .5, X(t), 0, Z(3) + 1.25, 500);
       addLabel(T('第几步', 'step'), C.muted, .48, X(0) - .1, 0, Z(3) + 1.25, 500);
       for(let t = 0; t <= TT; t++){
-        const d = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, .04, 24), new THREE.MeshBasicMaterial({color:col(C.b), transparent:true, opacity:.82}));
-        d.position.set(X(t), .02, Z(TRUE[t])); root.add(d);
+        const d = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, .05, 28), new THREE.MeshStandardMaterial({color:col(C.b), emissive:col(C.b), emissiveIntensity:.55, roughness:.8}));
+        d.position.set(X(t), .025, Z(TRUE[t])); d.receiveShadow = true; root.add(d);
       }
       const topOf = (t, sI) => V(X(t), Hh(res.pm[t][sI]), Z(sI));
       for(let t = 0; t <= sh; t++){
         for(let k = 0; k < 4; k++){
           const m = res.pm[t][k]; if(m >= INF) continue;
           const onBest = tr.states[t] === k, h = Hh(m);
-          const p = box(.46, h, .46, onBest ? hi : C.muted, onBest ? 1 : .45, onBest ? .6 : .42); p.position.set(X(t), h / 2, Z(k)); root.add(p);
+          const p = box(.46, h, .46, onBest ? hi : '#aab0c2', 1, onBest ? .6 : .34); p.position.set(X(t), h / 2, Z(k)); root.add(p);
           if(t > 0){
             const pv = res.prev[t][k];
             if(onBest) root.add(tube(topOf(t - 1, pv.s), topOf(t, k), .075, hi));
@@ -1368,9 +1423,16 @@ const ch4 = (function(){
     },
     build(){
       const c = CHIPS[st.yi], n = c.grid, S = 5, cx = -3.9;
-      const die = box(S + .5, .3, S + .5, C.ink, 1, .13); die.position.set(cx, .15, 0); root.add(die);
+      /* the chip is a small jewel: a dark package on a gold frame, with gold legs all round */
+      const die = shade(new THREE.Mesh(new THREE.BoxGeometry(S + .5, .3, S + .5), new THREE.MeshStandardMaterial({color:0x262c40, roughness:.45, metalness:.2}))); die.position.set(cx, .15, 0); root.add(die);
+      const gold = new THREE.MeshStandardMaterial({color:0xe2b266, emissive:0x6a4212, roughness:.4, metalness:.3});
+      const rim = shade(new THREE.Mesh(new THREE.BoxGeometry(S + .74, .09, S + .74), gold)); rim.position.set(cx, .045, 0); root.add(rim);
+      const legs = new THREE.InstancedMesh(new THREE.BoxGeometry(.16, .07, .16), gold, 48); legs.castShadow = true;
+      for(let i = 0, q = 0; i < 12; i++){ const o = -S / 2 + S * (i + .5) / 12, e = S / 2 + .5;
+        [[o, -e], [o, e], [-e, o], [e, o]].forEach(v => { M4.makeTranslation(cx + v[0], .035, v[1]); legs.setMatrixAt(q++, M4); }); }
+      legs.instanceMatrix.needsUpdate = true; root.add(legs);
       const cell = S / n, bw = cell * .72;
-      const im = new THREE.InstancedMesh(new THREE.BoxGeometry(bw, .16, bw), new THREE.MeshLambertMaterial({color:col(C.a), emissive:col(C.a).multiplyScalar(.1)}), n * n);
+      const im = new THREE.InstancedMesh(new THREE.BoxGeometry(bw, .16, bw), new THREE.MeshLambertMaterial({color:col(C.a), emissive:col(C.a).multiplyScalar(.5)}), n * n);
       let k = 0;
       for(let i = 0; i < n; i++) for(let j = 0; j < n; j++){ M4.makeTranslation(cx - S / 2 + cell * (i + .5), .38, -S / 2 + cell * (j + .5)); im.setMatrixAt(k++, M4); }
       im.instanceMatrix.needsUpdate = true; root.add(im);
@@ -1378,13 +1440,17 @@ const ch4 = (function(){
       addLabel(tx(c.n) + T((/\d$/.test(tx(c.n)) ? ' ' : '') + '个晶体管', ' transistors'), C.a, .6, cx, 2.55, 0);
       const states = Math.pow(2, st.K - 1), cols = Math.pow(2, Math.ceil((st.K - 1) / 2)), rows = states / cols;
       const wx = 3.9, cw = .4, W = cw * cols, bs = cw * .8;
-      const wall = new THREE.InstancedMesh(new THREE.BoxGeometry(bs, bs, Math.min(bs, .5)), new THREE.MeshLambertMaterial({color:col(C.b), emissive:col(C.b).multiplyScalar(.1)}), states);
+      const wall = new THREE.InstancedMesh(new THREE.BoxGeometry(bs, bs, Math.min(bs, .5)), new THREE.MeshLambertMaterial({color:col(C.b), emissive:col(C.b).multiplyScalar(.45)}), states);
+      wall.castShadow = true;
+      const rack = box(W + .4, .3, .9, '#aab0c2', 1, .3); rack.position.set(wx, .15, 0); root.add(rack);
+      const pa = pool(S + 2.4, S + 2.4, C.a, .16); pa.position.set(cx, .012, 0); root.add(pa);
       k = 0;
       for(let r = 0; r < rows; r++) for(let q = 0; q < cols; q++){ M4.makeTranslation(wx - W / 2 + cw * (q + .5), .3 + cw * (r + .5), 0); wall.setMatrixAt(k++, M4); }
       wall.instanceMatrix.needsUpdate = true; root.add(wall);
       addLabel('K = ' + st.K, C.ink, .6, wx, cw * rows + 1.85, 0);
       addLabel(states + T(' 条路径', ' paths'), C.b, .6, wx, cw * rows + .9, 0);
-      const grid = gridFloor(18); grid.position.y = -.01; root.add(grid);
+      const grid = plinth(17, 8.6, 'grid'); grid.position.set(0, -.01, 0);
+      tree(7.8, -3.7, .8, grid); tree(7.2, -3.9, .5, grid); tree(7.9, 3.6, .55, grid);
     },
     tick(){},
     readout(){
@@ -1481,7 +1547,7 @@ function show(i, keepView){
     orbit.az = v.az; orbit.el = v.el; orbit.fitW = v.fitW; orbit.fitH = v.fitH; orbit.target.copy(v.target); orbit.goal = null;
   }
   canvas.classList.toggle('free', !!c.free); $('#t-hint').hidden = !c.free;
-  scene.background = (c.id === 'waves' || c.id === 'echo') ? SKY : SKY_Q;
+  scene.background = (c.id === 'waves' || c.id === 'echo') ? SKY : SKY_HI;
   paintViews(c);
   resize();
   clearRoot(); c.build(); c.readout();
@@ -1510,6 +1576,7 @@ function frame(now){
   if(c.scopeH) c.drawScope(tNow);
   placeCamera(tNow);
   if(relabel){ relabel = false; clearRoot(); c.build(); c.tick(tNow); }
+  if(c.liveShadow) sun.shadow.needsUpdate = true;
   renderer.render(scene, camera);
 }
 
