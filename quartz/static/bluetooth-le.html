@@ -106,9 +106,10 @@ button.lb:hover{border-color:color-mix(in srgb,var(--ink) 55%,transparent);backg
 #xbox{display:flex;align-items:center;gap:12px;height:38px;padding:0 16px;background:var(--glass);border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);border-radius:19px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:13px;font-weight:600;color:var(--accent-hi);white-space:nowrap}
 #xbox input{width:190px}
 #stage.hasinfo #hud{display:none}
-#info{position:absolute;left:14px;bottom:62px;width:min(390px,calc(100% - 28px));padding:13px 16px 14px;background:var(--glass-hi);border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);border-radius:12px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 16px 40px var(--shadow);z-index:5}
-#info b{display:block;font:650 17px/1.3 var(--f-ui);font-stretch:var(--wide);color:var(--ink)}
-#info p{font-size:14.5px;line-height:1.55;color:var(--ink2);margin-top:4px}
+#info{position:absolute;left:14px;bottom:14px;width:min(248px,calc(100% - 28px));padding:12px 14px 13px;background:var(--glass-hi);border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);border-radius:12px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 16px 40px var(--shadow);z-index:5}
+#info b{display:block;font:650 15.5px/1.3 var(--f-ui);font-stretch:var(--wide);color:var(--ink)}
+#info p{font-size:13.5px;line-height:1.5;color:var(--ink2);margin-top:4px}
+@media (min-width:1500px){#info{width:300px}#info p{font-size:14px}}
 #nogl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:15px;color:var(--ink3)}
 
 #lanes,#chip{grid-row:4;min-height:0;min-width:0;display:flex;flex-direction:column;background:var(--bg);padding:13px 16px 10px;overflow:hidden}
@@ -423,7 +424,7 @@ const FM = '"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospac
 const themeKey = () => 'dark';
 /* Scene values that have no CSS counterpart. The set is a small photo studio: one soft overhead key that casts the shadows, a rim light from behind, and two gels that pool warm light on the device and cool light on the phone or TV. */
 const TH3 = {
-  dark: { sky: 0xaab4d0, gnd: 0x09090b, hemi: 0.2, sun: 0xfff0dc, sunI: 0.95, rim: 0xc4d8ff, rimI: 1.9, fill: 0xffd9b8, fillI: 0.22, gelA: 0xff8a3a, gelAI: 2.6, gelB: 0x5585ff, gelBI: 2.6, floor: 0x111114, grid: [0x3c3c44, 0x26262c], gridO: 0.3, expo: 1.05, lead: 0xf4f1ea, glowA: 0xff8b3d, glowB: 0x5f8dff, glowO: 0.2, fxGlow: 0.75, add: true },
+  dark: { sky: 0xaab4d0, gnd: 0x09090b, hemi: 0.13, sun: 0xfff6ea, sunI: 0.82, rim: 0xbfd4ff, rimI: 2.6, fill: 0xffd9b8, fillI: 0.1, gelA: 0xff8a3a, gelAI: 2.4, gelB: 0x5585ff, gelBI: 2.6, floor: 0x1f1f25, grid: [0x3c3c44, 0x26262c], gridO: 0.3, expo: 1.05, lead: 0xf4f1ea, glowA: 0xff8b3d, glowB: 0x5f8dff, glowO: 0.11, fxGlow: 0.75, add: true },
 };
 
 /* ================= content ================= */
@@ -545,15 +546,15 @@ const camera = new T.PerspectiveCamera(32, 2, 0.1, 120);
 const lin = h => new T.Color(h).convertSRGBToLinear();
 if (renderer) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.VSMShadowMap; }
 const hemi = new T.HemisphereLight(0xffffff, 0x000000, 0.4); scene.add(hemi);
-const sun = new T.DirectionalLight(0xffffff, 1.2); sun.position.set(2.5, 11, 4.5); scene.add(sun, sun.target);
+const sun = new T.DirectionalLight(0xffffff, 1.2); sun.position.set(6.5, 8.5, 5); scene.add(sun, sun.target);
 sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 10; sun.shadow.bias = -0.0006;
-{ const q = sun.shadow.camera; q.left = -10; q.right = 10; q.top = 7; q.bottom = -7; q.near = 1; q.far = 30; }
+{ const q = sun.shadow.camera; q.left = -11; q.right = 11; q.top = 8; q.bottom = -8; q.near = 1; q.far = 34; }
 const rim = new T.DirectionalLight(0xffffff, 1); rim.position.set(-4, 5, -8); scene.add(rim);
 const fill = new T.DirectionalLight(0xffffff, 0.3); fill.position.set(-6, 2, 6); scene.add(fill);
-const gelA = new T.SpotLight(0xffffff, 1, 0, 0.52, 1, 0), gelB = new T.SpotLight(0xffffff, 1, 0, 0.52, 1, 0); scene.add(gelA, gelA.target, gelB, gelB.target);
+const gelA = new T.SpotLight(0xffffff, 1, 0, 0.6, 1, 0), gelB = new T.SpotLight(0xffffff, 1, 0, 0.6, 1, 0); scene.add(gelA, gelA.target, gelB, gelB.target);
 /* the floor fades into fog of exactly the backdrop color (--horizon), so the canvas blends into the CSS wall behind it */
 scene.fog = new T.Fog(0x000000, 7, 21);
-const floorM = new T.MeshStandardMaterial({ roughness: 0.48, metalness: 0, envMapIntensity: 0 }); floorM.toneMapped = false;
+const floorM = new T.MeshLambertMaterial(); floorM.toneMapped = false;
 const floor = new T.Mesh(new T.CircleGeometry(70, 48), floorM); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 /* two studio environments for reflections: softboxes in a dark room, and a bright room with dark flags */
 const ENV = { dark: null, light: null };
@@ -566,7 +567,7 @@ try {
       boxes.forEach(b => { ex.shadowColor = b[4]; ex.shadowBlur = 14; ex.fillStyle = b[4]; ex.fillRect(b[0], b[1], b[2], b[3]); }); ex.shadowBlur = 0;
       const et = new T.CanvasTexture(ec); et.mapping = T.EquirectangularReflectionMapping; et.encoding = T.sRGBEncoding; const out = pm.fromEquirectangular(et).texture; et.dispose(); return out;
     };
-    ENV.dark = mkEnv([[0, '#34343c'], [0.36, '#17171b'], [0.56, '#0a0a0c'], [1, '#050506']], [[40, 14, 150, 72, '#ffffff'], [318, 8, 40, 120, '#ffffff'], [432, 44, 54, 40, '#ffd7ad'], [236, 56, 18, 86, '#b9cfff']]);
+    ENV.dark = mkEnv([[0, '#34343c'], [0.36, '#17171b'], [0.56, '#0a0a0c'], [1, '#050506']], [[30, 10, 170, 84, '#ffffff'], [312, 6, 46, 126, '#ffffff'], [426, 40, 62, 46, '#ffd2a3'], [232, 50, 22, 92, '#b3ccff']]);
     ENV.light = null; void ([[0, '#ffffff'], [0.42, '#f4f2ee'], [0.56, '#c9c5bd'], [1, '#a29e96']], [[232, 0, 20, 132, '#4c4a46'], [470, 0, 22, 132, '#5a5854'], [120, 96, 60, 30, '#77746e']]);
     pm.dispose();
   }
@@ -591,8 +592,8 @@ function applyScene() {
 /* per frame: keep the gels and haze over whatever is on stage, and fade the cool side out when the phone or TV is hidden */
 function gels(dt) {
   if (!TT) return; const s = SC[ST.dev], a = s.dev.g.position, b = s.peer.g.position; gelK = damp(gelK, s.peer.g.visible ? 1 : 0, dt, reduce ? 60 : 4);
-  gelA.position.set(a.x - 1.2, 8, 3.2); gelA.target.position.set(a.x + (ST.open ? 0.8 : 0), 0.4, 0); gelA.intensity = TT.gelAI;
-  gelB.position.set(b.x + 1.2, 8, 3.2); gelB.target.position.set(b.x, 0.4, b.z); gelB.intensity = TT.gelBI * gelK;
+  gelA.position.set(a.x - 2.2, 6.5, -5); gelA.target.position.set(a.x + (ST.open ? 0.8 : 0), 0, 1.2); gelA.intensity = TT.gelAI;
+  gelB.position.set(b.x + 2.2, 6.5, b.z - 5); gelB.target.position.set(b.x, 0, b.z + 1.2); gelB.intensity = TT.gelBI * gelK;
   hazeA.position.set(a.x + (ST.open ? 1 : 0), 2.6, -7); hazeA.material.opacity = TT.glowO; hazeB.position.set(b.x, 2.6, -7); hazeB.material.opacity = TT.glowO * gelK;
   const gl = s.dev.glow, base = 0.3 * clamp(ST.x * 4, 0, 1); if (gl) { gl[0].material.opacity = damp(gl[0].material.opacity, base + 0.6 * Math.max(HEAT.bb, HEAT.mcu), dt, 10); gl[1].material.opacity = damp(gl[1].material.opacity, base + 0.65 * HEAT.ant, dt, 10); }
 }
@@ -699,7 +700,7 @@ function mkFpcAnt() {
 }
 function buildBuds() {
   const g = new T.Group(), movers = [], A = {};
-  const SHELL = o => { const m = new T.MeshPhysicalMaterial(Object.assign({ color: 0xf3f1ec, roughness: 0.22, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.15 }, o || {})); m.color.convertSRGBToLinear(); return m; };
+  const SHELL = o => { const m = new T.MeshPhysicalMaterial(Object.assign({ color: 0xecebe7, roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.6 }, o || {})); m.color.convertSRGBToLinear(); return m; };
   const shell = SHELL({ transparent: true }), tipM = M(0xb9b8b2, { roughness: 0.9, transparent: true });
   function bud(shell, tipM) {
     const b = new T.Group(); const body = sph(0.56, shell); body.scale.set(1, 0.94, 0.86); b.add(body);
