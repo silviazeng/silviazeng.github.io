@@ -7,115 +7,124 @@
 <title>Radio Spectrum in 3D</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Source+Serif+4:ital,wght@0,400;0,500;1,400&family=Noto+Serif+SC:wght@400;600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;1,400&family=Martian+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* 设计方案：Terminal Garden（站点 Regime A）里的一页田野笔记
-   1. 页面和主站同一套 token：近黑底 / 米色纸，等宽字做结构，Playfair 做标题，Source Serif 做正文。中文用 Noto Serif SC（阅读）和 Noto Sans SC（界面）。
-   2. 3D 画面是一张嵌在页面里的制图板，没有仪器外壳。深色主题下线条带一点柔光，浅色主题下是纸上的墨线，不发光。
-   3. 颜色在八幕里含义固定：蓝（--sig-a）是要读的信号，橙（--sig-b）是另一路或回声，红是出错和干扰，绿是读对；界面本身的强调色是主站的绿。
-   4. 主题跟随主站：localStorage "theme-choice"，否则跟随系统，写在根元素的 saved-theme 上。3D 场景的颜色全部从这些 token 读取。 */
+/* 设计方案：夜间广播（Night broadcast）
+   1. 主角是 3D 画面：一块有雾、有地面、有影子的小舞台。深色主题是夜里，信号自己发光；浅色主题是白天的摄影棚，白色石膏模型加饱和的色带和柔和的影子。
+   2. 颜色只留给信号，八幕里含义固定：蓝（--sig-a）是要读的信号，橙（--sig-b）是声音、另一路信号或回声，红是出错和干扰，绿是读对，灰是被淘汰的。
+   3. 外框保持安静：近黑或暖白的底，象牙白做唯一的强调色。场景目录是一条收音机调谐刻度，当前一幕是指针。
+   4. 字体：Bricolage Grotesque（标题）、Hanken Grotesk（正文和界面）、Martian Mono（数字和小标签），中文统一用 Noto Sans SC。
+   5. 主题跟随主站：localStorage "theme-choice"，否则跟随系统，写在根元素的 saved-theme 上。3D 场景的颜色全部从这些 token 读取。 */
 :root{
-  --bg:#0f1210; --surface:#141814; --surface-dark:#0b0d0b; --raised:#1a1e1a;
-  --border:#2a2e2a; --border-mid:#202420; --border-hover:#3a4a3a;
-  --ink:#d8d4c8; --ink-bright:#ece8db; --muted:#a0a498; --faint:#8b9088; --line:#3a4a3a;
-  --accent:#7ab87a; --accent-light:#a0d8a0; --amber:#c9a45a; --on-accent:#0f1210;
-  --tint-03:rgba(122,184,122,.035); --tint-07:rgba(122,184,122,.07); --tint-14:rgba(122,184,122,.14);
-  --chip-border:#2a3a2a; --focus:rgba(160,216,160,.85); --shadow-pop:rgba(0,0,0,.55);
-  /* 信号色 */
-  --sig-a:#7fb2ea; --sig-b:#e89a4a; --bad:#e8695c; --good:#8fd68f;
-  --tint-bad:rgba(232,105,92,.1);
-  /* 3D 画面 */
-  --screen:#0b0e0c; --deep:#16201c; --grat:#232b25; --well:#0b0d0b;
-  --scene-ink:#e6e2d4; --scene-muted:#8f958b; --glow:.55;
-  --font-mono:"JetBrains Mono","Noto Sans SC",ui-monospace,"SF Mono",Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace;
-  --font-display:"Playfair Display","Noto Serif SC",Georgia,"Songti SC","SimSun",serif;
-  --font-prose:"Source Serif 4","Noto Serif SC",Georgia,"Songti SC","SimSun",serif;
+  --bg:#0a0c0f; --surface:#11151a; --raised:#181d24;
+  --border:#242b33; --border-mid:#1a2027; --border-hover:#3d4753; --line:#3d4753;
+  --ink:#d3d9df; --ink-bright:#f4f1e8; --muted:#98a2ad; --faint:#77818c;
+  --accent:#f4f1e8; --on-accent:#0a0c0f;
+  --tint-03:rgba(244,241,232,.04); --tint-07:rgba(244,241,232,.07); --tint-14:rgba(244,241,232,.13);
+  --focus:#f4f1e8; --shadow-pop:rgba(0,0,0,.6);
+  /* 信号色，以及它们用在文字上时的一档 */
+  --sig-a:#4a9bff; --sig-b:#ff8f2e; --bad:#ff5560; --good:#4fe08f;
+  --a-ink:#6fb0ff; --b-ink:#ffa24f; --bad-ink:#ff6b75; --good-ink:#5fe59a;
+  --tint-bad:rgba(255,85,96,.12); --tint-good:rgba(79,224,143,.09);
+  /* 3D 画面：天空三档、雾、地面、物体 */
+  --sky-0:#202d3a; --sky-1:#10161c; --sky-2:#07090c;
+  --screen:#10161c; --deep:#0c2145; --slab:#1a222c; --grat:#51627a; --pool:#2b3a4a; --obj:#4b5562; --well:#0d1014;
+  --scene-ink:#f1f3f5; --scene-muted:#8c97a5; --glow:1;
+  --font-display:"Bricolage Grotesque","Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  --font-body:"Hanken Grotesk","Noto Sans SC",system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --font-num:"Martian Mono","Noto Sans SC",ui-monospace,"SF Mono",Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace;
   color-scheme:dark;
 }
 :root[saved-theme="light"]{
-  --bg:#f7f3e7; --surface:#f1ebdc; --surface-dark:#ede5d0; --raised:#ece4d0;
-  --border:#cfc6ac; --border-mid:#ded6c0; --border-hover:#a9bfa4;
-  --ink:#2a2e28; --ink-bright:#1a1d19; --muted:#565b52; --faint:#676c62; --line:#b9b199;
-  --accent:#2e6b30; --accent-light:#2e6b30; --amber:#7d5c15; --on-accent:#f7f3e7;
-  --tint-03:rgba(46,107,48,.05); --tint-07:rgba(46,107,48,.08); --tint-14:rgba(46,107,48,.14);
-  --chip-border:#a9bfa4; --focus:rgba(46,107,48,.75); --shadow-pop:rgba(60,52,30,.22);
-  --sig-a:#2a62ad; --sig-b:#b25a10; --bad:#b5382e; --good:#2e7a34;
-  --tint-bad:rgba(181,56,46,.09);
-  --screen:#f3eedf; --deep:#e4dcc6; --grat:#ddd5bd; --well:#ede5d0;
-  --scene-ink:#23261f; --scene-muted:#7c8073; --glow:0;
+  --bg:#f4f1ea; --surface:#fbf9f5; --raised:#ffffff;
+  --border:#dad4c7; --border-mid:#e7e2d8; --border-hover:#b4ad9e; --line:#b4ad9e;
+  --ink:#2b2f34; --ink-bright:#101317; --muted:#5c636b; --faint:#727981;
+  --accent:#101317; --on-accent:#fbf9f5;
+  --tint-03:rgba(16,19,23,.035); --tint-07:rgba(16,19,23,.06); --tint-14:rgba(16,19,23,.1);
+  --focus:#101317; --shadow-pop:rgba(70,60,40,.2);
+  --sig-a:#1f63e6; --sig-b:#f26a00; --bad:#e0303a; --good:#17a04f;
+  --a-ink:#1a54c6; --b-ink:#b14a00; --bad-ink:#bf1f2a; --good-ink:#0d7a3a;
+  --tint-bad:rgba(224,48,58,.08); --tint-good:rgba(23,160,79,.08);
+  --sky-0:#ffffff; --sky-1:#f1ede5; --sky-2:#e1dbce;
+  --screen:#f1ede5; --deep:#dbe7fb; --slab:#e4dfd4; --grat:#a59e8f; --pool:#ffffff; --obj:#e9e4da; --well:#f1ede5;
+  --scene-ink:#15181c; --scene-muted:#8b9097; --glow:0;
   color-scheme:light;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--font-prose);font-size:17px;line-height:1.65;-webkit-text-size-adjust:100%;
-  font-kerning:normal;text-rendering:optimizeLegibility}
-.wrap{max-width:1120px;margin:0 auto;padding:28px 16px 56px;display:flex;flex-direction:column;gap:22px}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16.5px;line-height:1.62;-webkit-text-size-adjust:100%;
+  font-kerning:normal;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding:26px 16px 56px;display:flex;flex-direction:column;gap:22px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.eyebrow{margin:0;font-family:var(--font-mono);font-size:12px;line-height:1.5;color:var(--accent);letter-spacing:.1em}
-.eyebrow::before{content:"$";margin-right:.75em;color:var(--faint)}
-h1{margin:14px 0 10px;font-family:var(--font-display);font-weight:500;font-size:clamp(28px,5.2vw,44px);line-height:1.14;letter-spacing:-.005em;color:var(--ink-bright);text-wrap:balance;max-width:22em}
-.lede{margin:0;color:var(--muted);font-size:17px;line-height:1.6;max-width:36em}
+.eyebrow{margin:0;display:flex;align-items:center;gap:10px;font-family:var(--font-num);font-size:11px;line-height:1.5;color:var(--muted);letter-spacing:.14em}
+/* 一盏「播出中」的小灯 */
+.eyebrow::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--sig-b);box-shadow:0 0 0 3px color-mix(in srgb,var(--sig-b) 22%,transparent)}
+h1{margin:14px 0 10px;font-family:var(--font-display);font-weight:600;font-size:clamp(30px,5.4vw,50px);line-height:1.06;letter-spacing:-.022em;color:var(--ink-bright);text-wrap:balance;max-width:20em}
+:lang(zh) h1{letter-spacing:0;line-height:1.2}
+.lede{margin:0;color:var(--muted);font-size:17px;line-height:1.55;max-width:38em}
 
-/* 按钮：细线框加等宽字。选中是一层绿色的薄底 */
-.langsw button,.vbtn,.btn{appearance:none;-webkit-appearance:none;font-family:var(--font-mono);font-weight:400;color:var(--ink);cursor:pointer;
-  border:1px solid var(--border-hover);border-radius:3px;background:transparent;
+/* 按钮：圆角细框。选中是一层象牙白的薄底，主按钮是实心 */
+.langsw button,.vbtn,.btn{appearance:none;-webkit-appearance:none;font-family:var(--font-body);font-weight:500;color:var(--ink);cursor:pointer;
+  border:1px solid var(--border-hover);border-radius:9px;background:transparent;
   transition:color .15s,background-color .15s,border-color .15s}
 .langsw button:hover,.vbtn:hover,.btn:not([disabled]):hover{border-color:var(--accent);color:var(--ink-bright);background:var(--tint-03)}
-.langsw button[aria-pressed="true"],.vbtn[aria-pressed="true"],.btn[aria-pressed="true"]{color:var(--accent-light);border-color:var(--accent);background:var(--tint-14);font-weight:500}
-.btn.primary{color:var(--on-accent);background:var(--accent);border-color:var(--accent);font-weight:500}
-.btn.primary:not([disabled]):hover{color:var(--on-accent);background:var(--accent-light);border-color:var(--accent-light)}
-.tab:focus-visible,.btn:focus-visible,.vbtn:focus-visible,.bit:focus-visible,input:focus-visible,.langsw button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.langsw button[aria-pressed="true"],.vbtn[aria-pressed="true"],.btn[aria-pressed="true"]{color:var(--ink-bright);border-color:var(--accent);background:var(--tint-14);font-weight:600}
+.btn.primary{color:var(--on-accent);background:var(--accent);border-color:var(--accent);font-weight:600}
+.btn.primary:not([disabled]):hover{color:var(--on-accent);background:var(--accent);border-color:var(--accent);opacity:.88}
+.tab:focus-visible,.btn:focus-visible,.vbtn:focus-visible,.bit:focus-visible,input:focus-visible,.langsw button:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 
 .langsw{display:flex;gap:6px;flex:none}
-.langsw button{font-size:13px;min-height:44px;padding:0 13px}
+.langsw button{font-size:14px;min-height:44px;padding:0 13px}
 
-/* 场景目录：一行编号索引，当前一幕顶上压一条绿线 */
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--border)}
-.grouplab{grid-column:1/-1;margin:0;padding:10px 0 6px;font-family:var(--font-mono);font-size:12px;line-height:1.5;letter-spacing:.04em;color:var(--faint)}
-.tab ~ .grouplab{border-top:1px solid var(--border);margin-top:-1px}
-.tab{appearance:none;-webkit-appearance:none;position:relative;min-width:0;min-height:56px;margin:0;padding:9px 6px 10px 8px;cursor:pointer;
-  display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;
-  font-family:var(--font-mono);font-size:12.5px;line-height:1.3;color:var(--muted);
-  background:transparent;border:0;border-bottom:1px solid var(--border);border-radius:0;
+/* 场景目录：收音机的调谐刻度。每一幕是一个大刻度，当前一幕是亮起的指针 */
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.grouplab{grid-column:1/-1;margin:0;padding:2px 0 8px;font-size:13px;line-height:1.5;color:var(--faint)}
+.tab ~ .grouplab{padding-top:14px}
+.tab{appearance:none;-webkit-appearance:none;position:relative;min-width:0;min-height:60px;margin:0;padding:17px 4px 9px 10px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;
+  font-family:var(--font-body);font-size:14px;font-weight:500;line-height:1.25;color:var(--muted);
+  border:0;border-top:1px solid var(--line);border-radius:0;background-color:transparent;
+  background-image:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 12.5%);background-size:100% 5px;background-repeat:no-repeat;
   transition:color .15s,background-color .15s}
-.tab + .tab::after,.tab ~ .tab::after{content:"";position:absolute;left:0;top:10px;bottom:10px;width:1px;background:var(--border-mid)}
-.tab .n{font-size:12px;line-height:1.4;color:var(--faint);font-variant-numeric:tabular-nums}
+.tab::before{content:"";position:absolute;left:0;top:0;width:1px;height:13px;background:var(--muted);transition:height .18s cubic-bezier(.2,.8,.2,1),background-color .15s}
+.tab .n{font-family:var(--font-num);font-size:10.5px;line-height:1.4;letter-spacing:.04em;color:var(--faint);font-variant-numeric:tabular-nums}
 .tab .n::before{content:"0"}
-.tab::before{content:"";position:absolute;left:0;right:0;top:-1px;height:2px;background:transparent;transition:background-color .15s}
-.tab:hover{color:var(--ink-bright);background:var(--tint-03)}
-.tab[aria-current="step"]{color:var(--ink-bright);background:var(--tint-07);font-weight:500}
-.tab[aria-current="step"]::before{background:var(--accent)}
-.tab[aria-current="step"] .n{color:var(--accent-light)}
+.tab:hover{color:var(--ink-bright)}
+.tab:hover::before{height:20px;background:var(--ink-bright)}
+.tab[aria-current="step"]{color:var(--ink-bright);font-weight:600;background-color:var(--tint-03)}
+.tab[aria-current="step"]::before{width:2px;height:100%;background:var(--accent);box-shadow:0 0 10px color-mix(in srgb,var(--accent) calc(var(--glow) * 55%),transparent)}
+.tab[aria-current="step"] .n{color:var(--ink-bright)}
 
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
-/* 制图板：和页面同一个平面，只靠一圈细线分出来 */
-.stage{position:relative;overflow:hidden;background:var(--screen);border:1px solid var(--border);border-radius:4px}
+/* 舞台：背后是一片从中间亮起的天空，画布本身透明 */
+.stage{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:14px;
+  background:radial-gradient(120% 85% at 50% 34%,var(--sky-0) 0%,var(--sky-1) 46%,var(--sky-2) 100%)}
 .screen{position:relative}
-#gl{position:relative;display:block;width:100%;aspect-ratio:5/4;max-height:56vh;touch-action:pan-y;background:var(--screen)}
+#gl{position:relative;display:block;width:100%;aspect-ratio:5/4;max-height:56vh;touch-action:pan-y;background:transparent}
 #gl.free{cursor:grab}
 #gl.free:active{cursor:grabbing}
 /* 操作提示写在画面下方的一条里，不挡住画面里的标注 */
-.hint{margin:0;height:28px;padding:0 12px;font-family:var(--font-mono);font-size:12px;line-height:28px;letter-spacing:.02em;text-align:right;color:var(--faint);pointer-events:none}
+.hint{margin:0;height:30px;padding:0 14px;font-family:var(--font-num);font-size:10.5px;line-height:30px;letter-spacing:.06em;text-align:right;color:var(--faint);pointer-events:none}
 .hint[hidden]{display:block;visibility:hidden}
-.scopebox{position:relative;border-top:1px solid var(--border);padding:10px 12px 12px;background:var(--bg)}
+.scopebox{position:relative;border-top:1px solid var(--border);padding:10px 14px 14px;background:var(--surface)}
 .scopebox[hidden]{display:none}
-.scopecap{margin:0 0 6px;font-family:var(--font-mono);font-size:12px;line-height:1.5;color:var(--faint)}
-#scope{display:block;width:100%;height:90px;border-radius:2px;background-color:var(--screen);border:1px solid var(--border-mid);
+.scopecap{margin:0 0 7px;font-size:13px;line-height:1.5;color:var(--muted)}
+#scope{display:block;width:100%;height:90px;border-radius:8px;background-color:var(--well);border:1px solid var(--border-mid);
   background-image:linear-gradient(90deg,var(--border-mid) 1px,transparent 1px);background-size:12.5% 100%}
-.viewbar{position:relative;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border);background:var(--bg)}
+.viewbar{position:relative;padding:10px 14px 12px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border);background:var(--surface)}
 .viewbar[hidden]{display:none}
 .viewbar .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.viewbar .lab{font-family:var(--font-mono);font-size:12px;letter-spacing:.02em;color:var(--faint);margin-right:4px}
-.vbtn{min-height:44px;padding:0 13px;font-size:13px}
+.viewbar .lab{font-size:13px;color:var(--faint);margin-right:4px}
+.vbtn{min-height:44px;padding:0 14px;font-size:14px}
 @media (max-width:879px){#t-viewlab{flex-basis:100%}}
-.viewcap{margin:0;font-size:15px;line-height:1.5;font-style:italic;color:var(--muted)}
+.viewcap{margin:0;font-size:14.5px;line-height:1.5;color:var(--muted)}
 
 /* 右栏：直接排在页面上，不套卡片 */
 .panel{position:relative;display:flex;flex-direction:column;gap:18px;min-width:0}
 @media (max-width:879px){#task{order:1}#controls{order:2}#readout{order:3}#viewcap-m{order:4}#ch-text{order:5}#ch-terms{order:6}#ch-src{order:7}.pager{order:8}}
 /* 手机上：画面固定在顶部，拖动下方控件时一直看得见 */
 @media (max-width:879px){
-  .stagecol{position:sticky;top:0;z-index:5;align-self:start;background:var(--bg);box-shadow:0 10px 14px -8px var(--shadow-pop)}
+  .stagecol{position:sticky;top:0;z-index:5;align-self:start;background:var(--bg);box-shadow:0 12px 16px -10px var(--shadow-pop)}
   #gl{aspect-ratio:16/10;max-height:36vh}
   body.has-scope #gl{max-height:30vh}
   .hint{display:none}
@@ -124,94 +133,94 @@ h1{margin:14px 0 10px;font-family:var(--font-display);font-weight:500;font-size:
   #t-viewlab,#viewcap{display:none}
   .scopebox{padding:6px 10px 8px}
 }
-.viewcap-m{margin:0;font-size:15px;line-height:1.5;font-style:italic;color:var(--muted)}
+.viewcap-m{margin:0;font-size:14.5px;line-height:1.5;color:var(--muted)}
 .viewcap-m[hidden]{display:none}
 @media (min-width:880px){.viewcap-m{display:none}}
-.panel h2{margin:0;font-family:var(--font-display);font-weight:500;font-size:clamp(25px,3vw,30px);line-height:1.2;color:var(--ink-bright);text-wrap:balance}
-/* 出处：标题下的一行斜体小注 */
-.src{margin:-8px 0 0;font-size:15px;line-height:1.5;font-style:italic;color:var(--amber)}
+.panel h2{margin:0;font-family:var(--font-display);font-weight:600;font-size:clamp(25px,2.9vw,32px);line-height:1.12;letter-spacing:-.018em;color:var(--ink-bright);text-wrap:balance}
+:lang(zh) .panel h2{letter-spacing:0;line-height:1.25}
+/* 出处：标题下的一行小注 */
+.src{margin:-9px 0 0;font-size:14.5px;line-height:1.5;font-style:italic;color:var(--muted)}
 .body{margin:0;max-width:36em}
 .terms{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
-.terms li{font-family:var(--font-mono);font-size:12px;line-height:1.5;color:var(--accent);border:1px solid var(--chip-border);border-radius:2px;padding:2px 8px;background:var(--tint-03)}
-.terms li span{color:var(--muted);margin-left:6px}
+.terms li{font-size:13px;line-height:1.5;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:2px 11px}
+.terms li span{color:var(--faint);margin-left:6px}
 
-/* 试一试：一个虚线框，标题压在框线上，前面是命令提示符 */
-.task{position:relative;margin-top:8px;border:1px dashed var(--border-hover);border-radius:3px;padding:18px 14px 14px;display:flex;flex-direction:column;gap:6px;
+/* 试一试：一个虚线框，标题压在框线上 */
+.task{position:relative;margin-top:8px;border:1px dashed var(--border-hover);border-radius:12px;padding:19px 16px 15px;display:flex;flex-direction:column;gap:6px;
   transition:border-color .2s,background-color .2s}
-.task p{margin:0;font-size:16.5px;line-height:1.55;color:var(--ink-bright)}
-.task .t-h{position:absolute;top:-11px;left:8px;display:flex;align-items:center;gap:7px;padding:0 8px;background:var(--bg);
-  font-family:var(--font-mono);font-size:12px;font-weight:500;line-height:22px;color:var(--accent);letter-spacing:.08em}
-.task .t-h::before{content:">";color:var(--faint)}
-.task.done{border-style:solid;border-color:var(--accent);background:var(--tint-07)}
-.task.done .t-h{color:var(--accent-light)}
+.task p{margin:0;font-size:16.5px;line-height:1.5;color:var(--ink-bright)}
+.task .t-h{position:absolute;top:-11px;left:10px;display:flex;align-items:center;gap:8px;padding:0 8px;background:var(--bg);
+  font-family:var(--font-num);font-size:10.5px;font-weight:500;line-height:22px;color:var(--ink-bright);letter-spacing:.12em}
+.task .t-h::before{content:"";width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor}
+.task.done{border-style:solid;border-color:var(--good);background:var(--tint-good)}
+.task.done .t-h{color:var(--good-ink)}
 .task.done .t-h::before{content:none}
 .task .rev{color:var(--ink-bright)}
 .task .rev[hidden],.task p[hidden]{display:none}
 
-/* 滑块：一条细线，游标是一块终端光标 */
+/* 滑块：一条刻度线上的旋钮 */
 #controls{display:flex;flex-direction:column;gap:14px}
 .ctl{display:flex;flex-direction:column;gap:0}
-.ctl label{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 12px;font-family:var(--font-mono);font-size:12.5px;line-height:1.5;color:var(--muted)}
-.ctl output{font-family:var(--font-mono);font-weight:500;font-size:13.5px;line-height:1.5;color:var(--ink-bright);font-variant-numeric:tabular-nums;text-align:right;margin-left:auto}
-input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;padding:0;border:0;border-radius:2px;cursor:pointer;background-color:transparent;
+.ctl label{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 12px;font-size:14px;line-height:1.5;color:var(--muted)}
+.ctl output{font-family:var(--font-num);font-weight:500;font-size:12.5px;line-height:1.6;color:var(--ink-bright);font-variant-numeric:tabular-nums;text-align:right;margin-left:auto}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;padding:0;border:0;border-radius:8px;cursor:pointer;background-color:transparent;
   /* 刻度线：每一格对应滑块的一个真实档位 */
-  background-image:repeating-linear-gradient(90deg,var(--line) 0 2px,transparent 2px calc((100% - 9px) / var(--n,4)));
-  background-size:calc(100% - 7px) 5px;background-position:7px 33px;background-repeat:no-repeat}
-input[type=range]::-webkit-slider-runnable-track{height:2px;border-radius:1px;background:var(--line)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:24px;margin-top:-11px;border-radius:2px;border:0;
-  background:var(--ink-bright);box-shadow:0 0 0 3px var(--bg);transition:background-color .15s}
-input[type=range]::-moz-range-track{height:2px;border-radius:1px;background:var(--line)}
-input[type=range]::-moz-range-thumb{width:16px;height:24px;border-radius:2px;border:0;box-sizing:border-box;
-  background:var(--ink-bright);box-shadow:0 0 0 3px var(--bg);transition:background-color .15s}
-input[type=range]:hover::-webkit-slider-thumb,input[type=range]:focus-visible::-webkit-slider-thumb{background:var(--accent-light)}
-input[type=range]:hover::-moz-range-thumb,input[type=range]:focus-visible::-moz-range-thumb{background:var(--accent-light)}
+  background-image:repeating-linear-gradient(90deg,var(--line) 0 2px,transparent 2px calc((100% - 12px) / var(--n,4)));
+  background-size:calc(100% - 10px) 5px;background-position:10px 36px;background-repeat:no-repeat}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--border-hover)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;border:0;
+  background:radial-gradient(circle,var(--bg) 0 3px,var(--accent) 3.6px);box-shadow:0 0 0 4px var(--bg),0 2px 6px var(--shadow-pop);transition:transform .15s}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--border-hover)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;border:0;box-sizing:border-box;
+  background:radial-gradient(circle,var(--bg) 0 3px,var(--accent) 3.6px);box-shadow:0 0 0 4px var(--bg),0 2px 6px var(--shadow-pop);transition:transform .15s}
+input[type=range]:hover::-webkit-slider-thumb,input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
+input[type=range]:hover::-moz-range-thumb,input[type=range]:active::-moz-range-thumb{transform:scale(1.12)}
 
-/* 读数：一块略沉下去的区域，数字用等宽字 */
-.readout{background:var(--surface);border:1px solid var(--border);border-radius:3px;padding:14px 16px 15px;display:flex;flex-direction:column;gap:8px;font-size:16px;line-height:1.55}
+/* 读数：一块略抬起的区域，数字用等宽字 */
+.readout{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:15px 17px 16px;display:flex;flex-direction:column;gap:8px;font-size:16px;line-height:1.52}
 .readout:empty{display:none}
 .readout p{margin:0}
-.readout .note{font-size:14.5px;font-style:italic;color:var(--muted)}
-.readout b{font-family:var(--font-mono);font-weight:500;font-size:.9em;font-variant-numeric:tabular-nums;color:var(--ink-bright)}
-.pill{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;padding:3px 10px 3px 9px;border-radius:2px;font-family:var(--font-mono);font-size:12.5px;font-weight:500;line-height:1.5;border:1px solid currentColor}
+.readout .note{font-size:14px;color:var(--muted)}
+.readout b{font-family:var(--font-num);font-weight:500;font-size:.84em;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--ink-bright)}
+.pill{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;padding:4px 12px 4px 10px;border-radius:999px;font-size:13.5px;font-weight:600;line-height:1.45;border:1px solid currentColor}
 .pill::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:currentColor}
-.pill.good{color:var(--good)} .pill.warn{color:var(--sig-b)} .pill.bad{color:var(--bad);background:var(--tint-bad)}
+.pill.good{color:var(--good-ink);background:var(--tint-good)} .pill.warn{color:var(--b-ink)} .pill.bad{color:var(--bad-ink);background:var(--tint-bad)}
 .pill.warn::before{border-radius:1px;transform:rotate(45deg)}
 .pill.bad::before{border-radius:1px}
 
-.rowlab{margin:0 0 6px;font-family:var(--font-mono);font-size:12.5px;line-height:1.5;color:var(--muted)}
+.rowlab{margin:0 0 6px;font-size:14px;line-height:1.5;color:var(--muted)}
 .bits{display:flex;flex-wrap:wrap;gap:8px 8px}
 .pair{display:flex;gap:3px}
 #c3-rx{display:grid;grid-template-columns:repeat(5,max-content);gap:8px 8px}
 .pair.dim{opacity:.35}
-.bit{appearance:none;-webkit-appearance:none;width:28px;height:44px;border-radius:2px;border:1px solid var(--border);background:var(--surface);color:var(--ink);
-  font-family:var(--font-mono);font-weight:500;font-size:16px;padding:0;display:grid;place-items:center}
+.bit{appearance:none;-webkit-appearance:none;width:28px;height:44px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--ink);
+  font-family:var(--font-num);font-weight:500;font-size:14px;padding:0;display:grid;place-items:center}
 button.bit{cursor:pointer;border-color:var(--border-hover);background:var(--raised);color:var(--ink-bright);transition:border-color .15s,background-color .15s}
 button.bit:hover{border-color:var(--accent)}
-.bit.flip{border:1px solid var(--bad);box-shadow:inset 0 0 0 1px var(--bad);color:var(--bad);background:var(--tint-bad)}
-.bit.ok{border-color:var(--good);color:var(--good)}
-.bit.wrong{border:1px solid var(--bad);box-shadow:inset 0 0 0 1px var(--bad);color:var(--bad);background:var(--tint-bad)}
-.key{display:flex;flex-direction:column;gap:4px;font-size:14.5px;line-height:1.5;color:var(--muted);margin:0;padding:0;list-style:none}
-.key i{display:inline-block;width:10px;height:10px;border-radius:1px;margin-right:8px;vertical-align:baseline}
+.bit.flip{border:1px solid var(--bad);box-shadow:inset 0 0 0 1px var(--bad);color:var(--bad-ink);background:var(--tint-bad)}
+.bit.ok{border-color:var(--good);color:var(--good-ink);background:var(--tint-good)}
+.bit.wrong{border:1px solid var(--bad);box-shadow:inset 0 0 0 1px var(--bad);color:var(--bad-ink);background:var(--tint-bad)}
+.key{display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.5;color:var(--muted);margin:0;padding:0;list-style:none}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:baseline}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
-.btn{min-height:44px;padding:0 16px;font-size:13.5px}
+.btn{min-height:44px;padding:0 18px;font-size:15px}
 .btn[disabled]{opacity:.35;cursor:default}
 .pager{display:flex;justify-content:space-between;gap:8px;margin-top:6px;padding-top:18px;border-top:1px solid var(--border)}
 @media (min-width:880px){
-  .wrap{padding:40px 24px 72px;gap:26px}
-  .grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px}
+  .wrap{padding:36px 28px 72px;gap:26px}
+  .grid{grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:40px}
   .stagecol{position:sticky;top:16px}
   #gl{max-height:none}
-  .screen{max-width:calc((100vh - 360px) * 1.25);margin-inline:auto}
+  .screen{max-width:calc((100vh - 190px) * 1.25);margin-inline:auto}
   .tabs{grid-template-columns:repeat(8,minmax(0,1fr))}
-  .tab{padding:10px 8px 12px 12px;font-size:13.5px}
+  .tab{padding:18px 6px 10px 12px;font-size:14.5px}
   .grouplab{display:none}
 }
-@media (max-width:879px){.grouplab + .tab::after{content:none}}
 @media (prefers-reduced-motion:reduce){
   .langsw button,.tab,.tab::before,.vbtn,.btn,.task,button.bit,input[type=range]::-webkit-slider-thumb,input[type=range]::-moz-range-thumb{transition:none}
 }
 /* 中文不用仿斜体 */
-:lang(zh) .src,:lang(zh) .viewcap,:lang(zh) .viewcap-m,:lang(zh) .readout .note{font-style:normal}
+:lang(zh) .src{font-style:normal}
 .langsw{display:none}
 </style>
 </head>
@@ -277,7 +286,7 @@ button.bit:hover{border-color:var(--accent)}
 const $ = s => document.querySelector(s);
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const FONT = '"JetBrains Mono","Noto Sans SC",ui-monospace,"SF Mono",Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace';
+const FONT = '"Hanken Grotesk","Noto Sans SC",system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
 const TAU = Math.PI * 2;
 
 /* ---------- 语言 ---------- */
@@ -287,36 +296,53 @@ const T = (zh, en) => lang === 'zh' ? zh : en;
 const tx = p => Array.isArray(p) ? (lang === 'zh' ? p[0] : p[1]) : p;
 
 /* ---------- 颜色取自页面 token ---------- */
-/* 3D 场景里的每一种颜色都来自这里。ink 和 muted 用画面专用的两档；glow 是柔光强度，浅色主题下为 0，线条不发光 */
-let C = {}, renderer = null, amb = null, sun = null;
+/* 3D 场景里的每一种颜色都来自这里。ink 和 muted 是画面专用的两档；obj 是物体的本色（夜里是石墨，白天是石膏）；
+   glow 是柔光强度，浅色主题下为 0：线条不发光，改由影子给出层次 */
+let C = {}, renderer = null, scene = null, hemi = null, sun = null, rim = null;
 function readTokens(){
   const cs = getComputedStyle(document.documentElement);
   const g = n => cs.getPropertyValue(n).trim();
   C = {bg:g('--bg'), surface:g('--surface'), ink:g('--scene-ink'), muted:g('--scene-muted'), line:g('--line'),
        a:g('--sig-a'), b:g('--sig-b'), bad:g('--bad'), good:g('--good'),
-       screen:g('--screen'), deep:g('--deep'), grat:g('--grat'), well:g('--well'),
+       screen:g('--screen'), deep:g('--deep'), grat:g('--grat'), well:g('--well'), obj:g('--obj'), pool:g('--pool'), slab:g('--slab'),
        glow:parseFloat(g('--glow')) || 0};
   C.light = C.glow <= 0;
-  if(renderer) renderer.setClearColor(new THREE.Color(C.screen), 1);
-  /* 灯光：深色主题是偏暖的主光加一层低的环境光；浅色主题环境光更足，像纸上的均匀照明 */
-  if(amb){ amb.color.set(C.light ? '#fffaf0' : '#e4eadf'); amb.intensity = C.light ? .78 : .5; }
-  if(sun){ sun.color.set(C.light ? '#fff6e6' : '#fff0d8'); sun.intensity = C.light ? .34 : .62; }
+  /* 画布透明，天空是页面 CSS 里的渐变；雾的颜色取天空的中间一档 */
+  if(renderer) renderer.setClearColor(new THREE.Color(C.screen), 0);
+  if(scene && scene.fog) scene.fog.color.set(C.screen);
+  /* 灯光：夜里是偏暖的主光、冷的天光和一道蓝色轮廓光；白天是柔和均匀的棚灯 */
+  if(hemi){ hemi.color.set(C.light ? '#ffffff' : '#a9bfd8'); hemi.groundColor.set(C.light ? '#d9d0c0' : '#1c1612'); hemi.intensity = C.light ? .72 : .62; }
+  if(sun){ sun.color.set(C.light ? '#fff7ea' : '#ffeed6'); sun.intensity = C.light ? .52 : 1.05; }
+  if(rim){ rim.color.set(C.light ? '#dfe9ff' : C.a); rim.intensity = C.light ? .18 : .55; }
 }
 /* 柔光层的混合方式：深色底上用加色；浅色底上加色会发白，改用普通混合 */
 const glowBlend = () => C.light ? THREE.NormalBlending : THREE.AdditiveBlending;
 const col = h => new THREE.Color(h);
+const WHITE = new THREE.Color('#ffffff');
+/* 画布的像素尺寸，给地面和水面的着色器用：靠近画面四边时淡出，不留硬边 */
+const RES = {value:new THREE.Vector2(1, 1)};
+const EDGE_GLSL = 'float edgeFade(vec2 res){ vec2 u = gl_FragCoord.xy / res; return smoothstep(0., .1, u.x) * smoothstep(0., .1, 1. - u.x) * smoothstep(0., .1, u.y) * smoothstep(0., .06, 1. - u.y); }';
+/* 发光体的芯：夜里往白里提一点，像烧亮的灯丝；白天保持本色 */
+const glowCore = (c, k) => C.light ? col(c) : col(c).lerp(WHITE, k == null ? .28 : k);
+const isSig = c => c === C.a || c === C.b || c === C.bad || c === C.good;
 
 /* ---------- 渲染器与相机 ---------- */
 const canvas = $('#gl');
 if(!window.THREE){ $('#ch-text').textContent = T('3D 组件没有加载成功，请刷新页面再试。', 'The 3D library did not load. Refresh the page to try again.'); return; }
-renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
+renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true, premultipliedAlpha:true});
 renderer.toneMapping = THREE.NoToneMapping;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-const scene = new THREE.Scene();
+scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x000000, 10, 100);
 const FOV = 38;
 const camera = new THREE.PerspectiveCamera(FOV, 5/4, 0.1, 400);
-amb = new THREE.AmbientLight(0xffffff, .5); scene.add(amb);
-sun = new THREE.DirectionalLight(0xffffff, .62); sun.position.set(5, 12, 8); scene.add(sun);
+hemi = new THREE.HemisphereLight(0xffffff, 0x222222, .62); scene.add(hemi);
+sun = new THREE.DirectionalLight(0xffffff, 1.05); sun.position.set(6, 13, 8); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 4; sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
+{ const sc = sun.shadow.camera; sc.left = -15; sc.right = 15; sc.top = 15; sc.bottom = -15; sc.near = 1; sc.far = 50; sc.updateProjectionMatrix(); }
+scene.add(sun);
+rim = new THREE.DirectionalLight(0xffffff, .5); rim.position.set(-9, 5, -10); scene.add(rim);
 let root = new THREE.Group(); scene.add(root);
 const orbit = {az:0, el:.5, target:new THREE.Vector3(), fitW:14, fitH:8, goal:null};
 let aspect = 5/4;
@@ -324,7 +350,7 @@ let aspect = 5/4;
 function resize(){
   const w = canvas.clientWidth, h = canvas.clientHeight;
   if(!w || !h) return;
-  renderer.setSize(w, h, false);
+  renderer.setSize(w, h, false); renderer.getDrawingBufferSize(RES.value);
   aspect = w / h; camera.aspect = aspect; camera.updateProjectionMatrix();
 }
 if(window.ResizeObserver) new ResizeObserver(resize).observe(canvas); else addEventListener('resize', resize);
@@ -346,6 +372,8 @@ function placeCamera(t){
                       orbit.target.y + d * Math.sin(el),
                       orbit.target.z + d * Math.cos(az) * Math.cos(el));
   camera.lookAt(orbit.target);
+  /* 雾跟着镜头距离走：注视点附近是清楚的，远处化进天空 */
+  scene.fog.near = d * .92; scene.fog.far = d * 2.3;
 }
 let drag = null;
 canvas.addEventListener('pointerdown', e => {
@@ -372,19 +400,20 @@ function clearRoot(){
 /* 屏幕上的标注：先描一圈屏幕底色保证清晰，再加一层很轻的同色柔光，最后是锐利的字 */
 function label(text, color, h, weight){
   const fs = 56, pad = 18, c = document.createElement('canvas'), g = c.getContext('2d');
-  /* 页面只加载 400 和 500 两档等宽字 */
-  const font = ((weight || 600) >= 600 ? 500 : 400) + ' ' + fs + 'px ' + FONT;
+  const font = Math.min(weight || 600, 600) + ' ' + fs + 'px ' + FONT;
+  /* 浅色底上，信号色的字压深一档，保证读得清 */
+  if(C.light && isSig(color)) color = '#' + col(color).lerp(col(C.ink), .24).getHexString();
   g.font = font; const w = Math.ceil(g.measureText(text).width) + 20, H = Math.ceil(fs * 1.35);
   c.width = w + pad * 2; c.height = H + pad * 2;
   const x = 10 + pad, y = c.height / 2;
   g.font = font; g.textBaseline = 'middle'; g.lineJoin = 'round';
-  g.shadowColor = C.screen; g.shadowBlur = 10;
-  g.strokeStyle = C.screen; g.lineWidth = 13; g.strokeText(text, x, y);
+  g.shadowColor = C.screen; g.shadowBlur = 12;
+  g.globalAlpha = C.light ? .9 : .8; g.strokeStyle = C.screen; g.lineWidth = 11; g.strokeText(text, x, y); g.globalAlpha = 1;
   g.fillStyle = color;
-  if(C.glow > 0){ g.shadowColor = color; g.shadowBlur = 10; g.globalAlpha = .5 * C.glow; g.fillText(text, x, y); }
+  if(C.glow > 0){ g.shadowColor = color; g.shadowBlur = 14; g.globalAlpha = .45 * C.glow; g.fillText(text, x, y); }
   g.shadowColor = 'transparent'; g.shadowBlur = 0; g.globalAlpha = 1; g.fillText(text, x, y);
   const tex = new THREE.CanvasTexture(c); tex.minFilter = THREE.LinearFilter;
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true, depthTest:false}));
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true, depthTest:false, fog:false}));
   sp.scale.set(h * c.width / H, h * c.height / H, 1); sp.renderOrder = 10;
   return sp;
 }
@@ -393,7 +422,7 @@ function addLabel(text, color, h, x, y, z, weight){
   const k = Math.tan(FOV * Math.PI / 360), d = Math.max(orbit.fitW / (2 * k * aspect), orbit.fitH * hPad() / (2 * k));
   const cam = V(orbit.target.x + d * Math.sin(orbit.az) * Math.cos(orbit.el), orbit.target.y + d * Math.sin(orbit.el), orbit.target.z + d * Math.cos(orbit.az) * Math.cos(orbit.el));
   const ppu = (canvas.clientHeight || 280) / Math.max(orbit.fitW / aspect, orbit.fitH * hPad()) * d / Math.max(1, cam.distanceTo(V(x, y, z)));
-  const s = label(text, color, Math.max(h, 12 / ppu) * 1.16, weight); s.position.set(x, y, z); root.add(s); return s;
+  const s = label(text, color, Math.max(h, 12 / ppu) * 1.3, weight); s.position.set(x, y, z); root.add(s); return s;
 }
 const UP = new THREE.Vector3(0, 1, 0);
 /* 柔光贴图：一张横向渐隐（给波形带），一张圆形渐隐（给圆点）。两张都在运行时画出来 */
@@ -417,11 +446,15 @@ function dotTex(){
 /* 发光的线：实心的芯，外面套一层只画背面的加色光晕 */
 function tube(a, b, r, color, opacity){
   const d = new THREE.Vector3().subVectors(b, a), len = d.length(), o = opacity == null ? 1 : opacity;
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 8),
-    new THREE.MeshBasicMaterial({color:col(color), transparent:o < 1, opacity:o}));
-  const halo = new THREE.Mesh(new THREE.CylinderGeometry(r * 3, r * 3, len, 8),
-    new THREE.MeshBasicMaterial({color:col(color), transparent:true, opacity:.2 * o * C.glow, blending:THREE.AdditiveBlending, side:THREE.BackSide, depthWrite:false}));
-  halo.visible = C.glow > 0; m.add(halo);
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10),
+    new THREE.MeshBasicMaterial({color:glowCore(color), transparent:o < 1, opacity:o}));
+  m.castShadow = o >= .8;
+  /* 两层光晕：贴着芯的一层亮，外面一层宽而淡 */
+  [[2.4, .32], [5.5, .09]].forEach(h => {
+    const halo = new THREE.Mesh(new THREE.CylinderGeometry(r * h[0], r * h[0], len, 10),
+      new THREE.MeshBasicMaterial({color:col(color), transparent:true, opacity:h[1] * o * C.glow, blending:THREE.AdditiveBlending, side:THREE.BackSide, depthWrite:false, fog:false}));
+    halo.visible = C.glow > 0 && isSig(color); m.add(halo);
+  });
   m.position.copy(a).addScaledVector(d, .5);
   m.quaternion.setFromUnitVectors(UP, d.normalize());
   return m;
@@ -435,12 +468,49 @@ function line(points, color, opacity){
   m.quaternion.setFromUnitVectors(UP, d.normalize());
   return m;
 }
-/* 实体：压暗的同色填充加一圈亮边，像矢量显示器上的图形。mix 是填充里信号色的比例 */
+/* 实体：受光的实心体，外加一圈细边。信号色的实体自己微微发光；其余的是物体本色（夜里石墨，白天石膏）掺一点指定的颜色 */
+function litMat(color, opacity, mix){
+  const o = opacity == null ? 1 : opacity, sig = isSig(color);
+  const base = sig ? col(color) : col(C.obj).lerp(col(color), (mix == null ? .42 : mix) * .45);
+  return new THREE.MeshStandardMaterial({color:base, roughness:sig ? .42 : .82, metalness:0,
+    emissive:sig ? col(color) : col('#000000'), emissiveIntensity:sig ? (C.light ? .12 : .3) : 0,
+    transparent:o < 1, opacity:o, depthWrite:o >= 1});
+}
 function box(w, h, d, color, opacity, mix){
-  const o = opacity == null ? 1 : opacity, geo = new THREE.BoxGeometry(w, h, d);
-  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({color:col(C.screen).lerp(col(color), mix == null ? .42 : mix), transparent:o < 1, opacity:o, depthWrite:o >= 1}));
-  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({color:col(color), transparent:o < 1, opacity:Math.min(1, o * 1.25)})));
+  const o = opacity == null ? 1 : opacity, geo = new THREE.BoxGeometry(w, h, d), sig = isSig(color);
+  const m = new THREE.Mesh(geo, litMat(color, o, mix));
+  m.castShadow = o >= .8; m.receiveShadow = o >= 1;
+  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({color:sig ? glowCore(color, .45) : col(C.ink), transparent:true, opacity:Math.min(1, o * 1.25) * (sig ? .7 : .4)})));
   return m;
+}
+/* 地面：一张向四周淡出的网格，中间有一片被照亮的光池，上面接住物体的影子 */
+function ground(size, y){
+  const R = size * 1.2, g = new THREE.Group();
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * R, 2 * R), new THREE.ShaderMaterial({transparent:true, depthWrite:false, extensions:{derivatives:true},
+    uniforms:{uRes:RES, uR:{value:R}, uGrid:{value:col(C.grat)}, uPool:{value:col(C.pool)}, uLine:{value:C.light ? .5 : .42}, uPoolA:{value:C.light ? .85 : .6}},
+    vertexShader:'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader:[
+      'uniform float uR, uLine, uPoolA; uniform vec3 uGrid, uPool; uniform vec2 uRes; varying vec2 vP;', EDGE_GLSL,
+      'void main(){',
+      '  vec2 w = max(fwidth(vP), vec2(1e-4));',
+      '  vec2 gq = abs(fract(vP - .5) - .5) / w;',
+      '  float ln = 1. - min(min(gq.x, gq.y), 1.);',
+      '  float r = length(vP) / uR;',
+      '  float fade = 1. - smoothstep(.22, .92, r);',
+      '  float pool = 1. - smoothstep(0., .9, r); pool *= pool;',
+      '  ln *= fade * uLine * clamp(1.3 - max(w.x, w.y) * 3., 0., 1.);',
+      '  float a = ln + pool * uPoolA * (1. - ln);',
+      '  gl_FragColor = vec4(mix(uPool, uGrid, ln / max(a, 1e-4)), a * edgeFade(uRes));',
+      '}'].join('\n')}));
+  m.rotation.x = -Math.PI / 2; m.renderOrder = -5; g.add(m);
+  g.add(shadowPlane(R, .004));
+  if(y != null) g.position.y = y;
+  return g;
+}
+function shadowPlane(R, y){
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(2 * R, 2 * R), new THREE.ShadowMaterial({opacity:C.light ? .2 : .5, depthWrite:false}));
+  sh.rotation.x = -Math.PI / 2; sh.position.y = y; sh.receiveShadow = true; sh.renderOrder = -4;
+  return sh;
 }
 function edges(mesh, color){
   const e = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), new THREE.LineBasicMaterial({color:col(color)}));
@@ -448,9 +518,10 @@ function edges(mesh, color){
 }
 /* 发光的圆点：实心球加一张加色的圆形光晕 */
 function glowDot(r, color){
-  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), new THREE.MeshBasicMaterial({color:col(color)}));
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex(), color:col(color), transparent:true, opacity:.6 * C.glow, blending:THREE.AdditiveBlending, depthWrite:false}));
-  sp.scale.set(r * 6, r * 6, 1); sp.visible = C.glow > 0; m.add(sp);
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), new THREE.MeshBasicMaterial({color:glowCore(color, .4)}));
+  m.castShadow = true;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex(), color:col(color), transparent:true, opacity:.8 * C.glow, blending:THREE.AdditiveBlending, depthWrite:false, fog:false}));
+  sp.scale.set(r * 8, r * 8, 1); sp.visible = C.glow > 0; m.add(sp);
   return m;
 }
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -461,9 +532,10 @@ function ribbon(n, width, color, opacity, glow){
   for(let i = 0; i < n; i++){ uv[i * 4] = i / (n - 1); uv[i * 4 + 1] = 0; uv[i * 4 + 2] = i / (n - 1); uv[i * 4 + 3] = 1; }
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 6), 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx);
   const o = opacity == null ? 1 : opacity;
-  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color:col(color), side:THREE.DoubleSide, transparent:o < 1, opacity:o}));
-  const halo = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color:col(color), map:bandTex(), side:THREE.DoubleSide, transparent:true, opacity:.36 * o * (glow == null ? 1 : glow) * C.glow,
-    blending:THREE.AdditiveBlending, depthWrite:false, polygonOffset:true, polygonOffsetFactor:2, polygonOffsetUnits:2}));
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color:glowCore(color, .1), side:THREE.DoubleSide, transparent:o < 1, opacity:o}));
+  m.castShadow = true;
+  const halo = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color:col(color), map:bandTex(), side:THREE.DoubleSide, transparent:true, opacity:.5 * o * (glow == null ? 1 : glow) * C.glow,
+    blending:THREE.AdditiveBlending, depthWrite:false, fog:false, polygonOffset:true, polygonOffsetFactor:2, polygonOffsetUnits:2}));
   halo.frustumCulled = false; halo.renderOrder = 2; root.add(halo);
   m.material.transparent = true;
   m.userData = {n:n, w:width / 2, halo:halo, op:o, hop:halo.material.opacity}; m.frustumCulled = false; root.add(m);
@@ -509,11 +581,12 @@ const chWave = (function(){
     {f:'2.4 GHz',  hz:['每秒振动 24 亿次', '2.4 billion cycles per second'],     lam:['约 12.5 厘米', 'about 12.5 cm'], like:['比一部手机略短', 'a little shorter than a phone'],               use:['Wi-Fi 和蓝牙', 'Wi-Fi and Bluetooth'], m:.1249, ls:1.15, ctx:'router'}
   ];
   const NX = 120, NZ = 84, W = 16, D = 11.2, A = .34, VEL = 2.2;
-  let geo, rs, edge, charge, cA, cBase, cBg;
+  let geo, rs, edge, charge, cA, cBase, cBg, sheetMat;
   /* 参照物：深色实体加浅色轮廓，和仪器屏幕上的矢量图形一致 */
   function solid(g, x, y, z){
-    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color:col(C.screen).lerp(col(C.ink), .14)}));
-    m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 25), new THREE.LineBasicMaterial({color:col(C.ink), transparent:true, opacity:.9})));
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({color:col(C.obj), roughness:.85, metalness:0, side:THREE.DoubleSide}));
+    m.castShadow = true; m.receiveShadow = true;
+    m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 25), new THREE.LineBasicMaterial({color:col(C.ink), transparent:true, opacity:C.light ? .45 : .5})));
     m.position.set(x, y, z); root.add(m); return m;
   }
   const blk = (w, h, d, x, z, y0) => solid(new THREE.BoxGeometry(w, h, d), x, (y0 || 0) + h / 2, z);
@@ -526,7 +599,7 @@ const chWave = (function(){
   function tower(x, z, w, d, h, step){ blk(w, h, d, x, z); for(let y = step; y < h - step * .4; y += step) ring(x, z, w + .01, d + .01, y, C.ink, .35); }
   /* 一块贴在物体表面的发光小屏：让笔记本和手机一眼能认出来 */
   function glass(parent, w, h, z){
-    const g = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({color:col(C.screen).lerp(col(C.a), .35), side:THREE.DoubleSide}));
+    const g = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({color:col(C.a).lerp(WHITE, C.light ? .3 : .12), side:THREE.DoubleSide}));
     g.position.z = z; parent.add(g);
     const e = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([V(-w / 2, -h / 2, z), V(w / 2, -h / 2, z), V(w / 2, h / 2, z), V(-w / 2, h / 2, z)]), new THREE.LineBasicMaterial({color:col(C.a)}));
     parent.add(e);
@@ -610,9 +683,28 @@ const chWave = (function(){
         edge[i] = e * e * (3 - 2 * e);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3));
-      const sheet = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({vertexColors:true, side:THREE.DoubleSide, transparent:true, opacity:.78, depthWrite:false}));
+      /* 水面逐像素上色：波峰是一条亮带，带心更亮；离天线越远越暗；到边缘淡出。顶点只管起伏 */
+      sheetMat = new THREE.ShaderMaterial({transparent:true, depthWrite:false, side:THREE.DoubleSide,
+        uniforms:{uRes:RES, uK:{value:1}, uPh:{value:0}, uA:{value:col(C.a)}, uDeep:{value:col(C.deep)}, uHot:{value:C.light ? col(C.a).lerp(col(C.ink), .35) : col(C.a).lerp(WHITE, .7)},
+                  uHalf:{value:new THREE.Vector2(W / 2, D / 2)}, uBase:{value:C.light ? .6 : .42}, uTrough:{value:C.light ? .0 : .55}},
+        vertexShader:'varying vec2 vP; void main(){ vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+        fragmentShader:[
+          'uniform float uK, uPh, uBase, uTrough; uniform vec3 uA, uDeep, uHot; uniform vec2 uHalf, uRes; varying vec2 vP;', EDGE_GLSL,
+          'void main(){',
+          '  float r = length(vP);',
+          '  float env = min(1., r / .7) / (1. + .07 * r);',
+          '  float s = sin(uK * r - uPh);',
+          '  float band = clamp(smoothstep(.15, .92, s) * env * 2.3, 0., 1.);',
+          '  float core = clamp(smoothstep(.86, 1., s) * env * 1.7, 0., 1.);',
+          '  vec2 e2 = (uHalf - abs(vP)) / 2.6; float e = clamp(min(e2.x, e2.y), 0., 1.); e = e * e * (3. - 2. * e);',
+          '  vec3 c = mix(uDeep, uA, band);',
+          '  c = mix(c, uHot, core * .75);',
+          '  c *= 1. - uTrough * smoothstep(.1, -1., s) * env;',
+          '  gl_FragColor = vec4(c, e * (uBase + (1. - uBase) * band) * edgeFade(uRes));',
+          '}'].join('\n')});
+      const sheet = new THREE.Mesh(geo, sheetMat);
       sheet.renderOrder = 1; root.add(sheet);
-      root.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({wireframe:true, color:col(C.a), transparent:true, opacity:C.light ? .06 : .05, blending:glowBlend(), depthWrite:false})));
+      root.add(ground(20, -.42)); root.add(shadowPlane(12, .03));
       scenery(f);
       root.add(tube(V(0, 0, 0), V(0, 2.5, 0), .07, C.ink));
       charge = glowDot(.2, C.b); root.add(charge);
@@ -634,6 +726,7 @@ const chWave = (function(){
       }
       pos.needsUpdate = true; cl.needsUpdate = true;
       charge.position.set(0, 1.75 + .55 * Math.sin(w * t), 0);
+      sheetMat.uniforms.uK.value = k; sheetMat.uniforms.uPh.value = w * t;
     },
     readout(){
       const f = F[st.fi];
@@ -699,7 +792,7 @@ const chMod = (function(){
       $('#m-d').addEventListener('input', e => { st.d = +e.target.value; this.readout(); });
     },
     build(){
-      names = []; grid = new THREE.GridHelper(18, 18, col(C.grat), col(C.grat)); grid.position.y = YO - 1.5; root.add(grid);
+      names = []; grid = ground(18); grid.position.y = YO - 1.5; root.add(grid);
       rMsg = ribbon(N, .7, C.b); rCar = ribbon(N, .7, C.muted, .8); rOut = ribbon(N, .7, C.a);
       envU = envLine(); envL = envLine();
       marks = [mark(true), mark(true), mark(false), mark(false)];
@@ -776,6 +869,7 @@ const chBand = (function(){
     },
     bind(){ $('#b-r').addEventListener('input', e => { st.rate = +e.target.value; rerender(this); }); },
     build(){
+      root.add(ground(20, -1.3));
       rSum = ribbon(N, .8, C.a);
       rC = HARM.map(() => ribbon(N, .42, C.b, .85));
       // 频率轴与频谱柱
@@ -839,7 +933,7 @@ const chNoise = (function(){
       $('#n-s').addEventListener('input', e => { st.sig = +e.target.value; rerender(this); });
     },
     build(){
-      const grid = new THREE.GridHelper(18, 18, col(C.grat), col(C.grat)); grid.position.y = -2.2; root.add(grid);
+      const grid = ground(18); grid.position.y = -2.2; root.add(grid);
       const sent = ribbon(N, .8, C.a), got = ribbon(N, .8, C.ink, .85, .2);
       setRibbon(sent, X0, X1, -2.4, u => AMP * sv(Math.min(N - 1, Math.floor(u * N))));
       setRibbon(got, X0, X1, 1.6, u => AMP * clamp(rx(Math.min(N - 1, Math.floor(u * N))), -3.4, 3.4));
@@ -911,10 +1005,15 @@ const ch1 = (function(){
       $('#c1-pb').addEventListener('input', e => { st.pb = +e.target.value; setB(); this.readout(); });
     },
     build(){
-      cA = col(C.a); cB = col(C.b); cBad = col(C.bad); cBase = col(C.deep);
+      cA = col(C.a); cB = col(C.b); cBad = col(C.bad); cBase = col(C.slab);
       geo = new THREE.PlaneGeometry(12, 6, NX, NZ); geo.rotateX(-Math.PI / 2);
       geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 3), 3));
-      root.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({vertexColors:true, side:THREE.DoubleSide})));
+      /* 频谱曲面：受光，有高光，同时按自身颜色发一点光，颜色在暗处也不发灰 */
+      const sm = new THREE.MeshPhongMaterial({vertexColors:true, side:THREE.DoubleSide, shininess:C.light ? 18 : 46, specular:col(C.light ? '#3a3a3a' : '#5d6772')});
+      const em = C.light ? '.38' : '.5';
+      sm.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += vColor.rgb * ' + em + ';'); };
+      const surf = new THREE.Mesh(geo, sm); surf.castShadow = true; root.add(surf);
+      root.add(ground(20, -.03));
       root.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({wireframe:true, color:col(C.ink), transparent:true, opacity:C.light ? .13 : .1, blending:glowBlend(), depthWrite:false})));
       const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(new Float32Array((NX + 1) * 3), 3));
       front = new THREE.Line(fg, new THREE.LineBasicMaterial({color:col(C.ink)})); root.add(front);
@@ -956,7 +1055,7 @@ const ch1 = (function(){
           if(i === NZ) fp.setXYZ(j, -6 + 12 * j / NX, y + .01, 3.01);
         }
       }
-      pos.needsUpdate = true; cl.needsUpdate = true; fp.needsUpdate = true;
+      pos.needsUpdate = true; cl.needsUpdate = true; fp.needsUpdate = true; geo.computeVertexNormals();
       const lp = leak.geometry.attributes.position, cb0 = st.fb + DEV * Math.sin(2.7 * t + 1.3);
       for(let j = J0; j <= J1; j++){
         const f = 99.2 + 1.2 * j / NX, x = -6 + 12 * j / NX, yb = H * sp * Math.exp(-(f - cb0) * (f - cb0) * k2), k = (j - J0) * 2;
@@ -1037,7 +1136,7 @@ const ch2 = (function(){
       $('#c2-r').addEventListener('input', e => { st.ri = +e.target.value; this.readout(); });
     },
     build(){
-      const grid = new THREE.GridHelper(22, 22, col(C.grat), col(C.grat)); grid.position.y = -.01; root.add(grid);
+      const grid = ground(22); grid.position.y = -.01; root.add(grid);
       root.add(tube(V(-7, 0, 0), TX, .09, C.ink));
       const top = glowDot(.24, C.a); top.position.copy(TX); root.add(top);
       addLabel(T('发射塔', 'Tower'), C.ink, .62, -7, 3.9, 0);
@@ -1176,7 +1275,7 @@ const ch3 = (function(){
       const sh = st.shown, tr = trace(sh), done = sh === TT;
       const okAll = done && tr.bits.slice(0, 8).every((b, i) => b === MSG[i]);
       const hi = done ? (okAll ? C.good : C.bad) : C.a;
-      const grid = new THREE.GridHelper(18, 18, col(C.grat), col(C.grat)); grid.position.y = -.02; root.add(grid);
+      const grid = ground(18); grid.position.y = -.02; root.add(grid);
       for(let k = 0; k < 4; k++) addLabel(NAMES[k], C.ink, .6, X(0) - 1.25, .3, Z(k), 500);
       addLabel(T('前两位', 'last 2 bits'), C.muted, .48, X(0) - 1.25, .3, Z(0) - 1.2, 500);
       for(let t = 1; t <= TT; t++) addLabel(String(t), t <= sh ? C.ink : C.muted, .5, X(t), 0, Z(3) + 1.25, 500);
@@ -1270,7 +1369,7 @@ const ch4 = (function(){
       const c = CHIPS[st.yi], n = c.grid, S = 5, cx = -3.9;
       const die = box(S + .5, .3, S + .5, C.ink, 1, .13); die.position.set(cx, .15, 0); root.add(die);
       const cell = S / n, bw = cell * .72;
-      const im = new THREE.InstancedMesh(new THREE.BoxGeometry(bw, .16, bw), new THREE.MeshLambertMaterial({color:col(C.a), emissive:col(C.a).multiplyScalar(.1)}), n * n);
+      const im = new THREE.InstancedMesh(new THREE.BoxGeometry(bw, .16, bw), litMat(C.a), n * n); im.castShadow = true;
       let k = 0;
       for(let i = 0; i < n; i++) for(let j = 0; j < n; j++){ M4.makeTranslation(cx - S / 2 + cell * (i + .5), .38, -S / 2 + cell * (j + .5)); im.setMatrixAt(k++, M4); }
       im.instanceMatrix.needsUpdate = true; root.add(im);
@@ -1278,13 +1377,13 @@ const ch4 = (function(){
       addLabel(tx(c.n) + T((/\d$/.test(tx(c.n)) ? ' ' : '') + '个晶体管', ' transistors'), C.a, .6, cx, 2.55, 0);
       const states = Math.pow(2, st.K - 1), cols = Math.pow(2, Math.ceil((st.K - 1) / 2)), rows = states / cols;
       const wx = 3.9, cw = .4, W = cw * cols, bs = cw * .8;
-      const wall = new THREE.InstancedMesh(new THREE.BoxGeometry(bs, bs, Math.min(bs, .5)), new THREE.MeshLambertMaterial({color:col(C.b), emissive:col(C.b).multiplyScalar(.1)}), states);
+      const wall = new THREE.InstancedMesh(new THREE.BoxGeometry(bs, bs, Math.min(bs, .5)), litMat(C.b), states); wall.castShadow = true;
       k = 0;
       for(let r = 0; r < rows; r++) for(let q = 0; q < cols; q++){ M4.makeTranslation(wx - W / 2 + cw * (q + .5), .3 + cw * (r + .5), 0); wall.setMatrixAt(k++, M4); }
       wall.instanceMatrix.needsUpdate = true; root.add(wall);
       addLabel('K = ' + st.K, C.ink, .6, wx, cw * rows + 1.85, 0);
       addLabel(states + T(' 条路径', ' paths'), C.b, .6, wx, cw * rows + .9, 0);
-      const grid = new THREE.GridHelper(18, 18, col(C.grat), col(C.grat)); grid.position.y = -.01; root.add(grid);
+      const grid = ground(18); grid.position.y = -.01; root.add(grid);
     },
     tick(){},
     readout(){
