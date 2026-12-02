@@ -71,6 +71,7 @@ const PAGES = {
   },
   radio: {
     url: "radio-3d.html",
+    themed: true,
     setup: (pg) => click(pg, `#lang-${LANG}`),
     film: async (pg) => {
       await orbit(pg, "canvas", 220, 2400)
@@ -78,6 +79,14 @@ const PAGES = {
       await sweep(pg, 'input[type="range"]', 85, 20, 1600)
       await orbit(pg, "canvas", -220, 1800)
     },
+  },
+  starmap: {
+    url: "wireless-soc-spec-map.html",
+    init: `try { localStorage.setItem("specmap-lang", "${LANG}") } catch (e) {}`,
+    // The layout animates in and then auto-rotates on its own: let it settle,
+    // then just watch.
+    settle: 9000,
+    film: (pg) => wait(pg, 8000),
   },
   chain: {
     url: "semis/value-chain-map.html",
@@ -131,12 +140,13 @@ for (const key of keys) {
     const name = p.themed ? `${key}-${theme}` : key
     const tmp = fs.mkdtempSync("/tmp/home-prev-")
     const ctx = await open(theme, p.film ? tmp : null)
+    if (p.init) await ctx.addInitScript(p.init)
     const pg = await ctx.newPage()
     const t0 = Date.now()
     await pg.goto(BASE + p.url, { waitUntil: "load" })
     await wait(pg, 2500)
     if (p.setup) await p.setup(pg)
-    await wait(pg, 1500)
+    await wait(pg, p.settle ?? 1500)
     await pg.screenshot({ path: `${OUT}/${name}.jpg`, type: "jpeg", quality: 80 })
     if (p.film) {
       const start = (Date.now() - t0) / 1000
