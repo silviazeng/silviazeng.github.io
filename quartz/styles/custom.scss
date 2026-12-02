@@ -602,77 +602,200 @@ footer {
   color: var(--color-text-muted);
 }
 
-// ─── Lab (interactive artifacts) ─────────────────────────────────────────────
-// Each artifact gets a hand-drawn box-drawing "terminal thumbnail" — a tiny
-// monospace glyph of what it is (floor plan, map, graph, tree). Keeps the
-// section fully text/terminal-native while giving each piece a visual hook,
-// and sets it clearly apart from the posts feed.
-.tg-lab {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  align-items: start;
-  gap: 10px 28px;
-  margin-top: 8px;
+// ─── Screenshots (featured + lab) ────────────────────────────────────────────
+// A piece that follows the theme ships a dark and a light still; show the one
+// matching the site. Pieces with a single look ship one still for both.
+.tg-shot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+:root[saved-theme="light"] .tg-shot-dark,
+:root:not([saved-theme="light"]) .tg-shot-light { display: none; }
+
+// ─── Featured (newest visual pieces) ─────────────────────────────────────────
+// The one place on the home where a picture leads. One piece on show, with a
+// short loop of it in use; the picker below swaps between the newest three.
+.tg-feat-item {
+  display: none;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+
+  &.is-on { display: grid; }
 }
 
-// each artifact is a borderless tile: art inline-left, text right. Two across packs
-// the section tightly; whitespace (not boxes) separates them, like the posts feed.
-.tg-lab-row {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 14px;
-  align-items: start;
-  padding: 8px 0;
-  text-decoration: none !important;
-  color: inherit !important;
-  transition: background 0.15s ease;
+.tg-feat-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-surface-dark);
 
-  &:hover {
-    background: var(--tint-accent-03);
-    .tg-lab-title { color: var(--color-text-bright); }
+  // The loop sits over the still; until it has frames it stays transparent,
+  // so the still shows through as the poster.
+  video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
   }
 }
 
-// tile body: a compact title line (title + folded-in type·date + open arrow)
-// with the description beneath it.
-.tg-lab-main {
+.tg-feat-cap {
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
   min-width: 0;
 }
 
-// the box-drawing "thumbnail"
-.tg-lab-art {
-  margin: 0;
-  // the thumbnail is a <pre>, which Quartz skins as a code block (dashed border +
-  // dark fill, both !important). Strip that back to a bare glyph.
-  padding: 0;
-  border: none !important;
-  background: none !important;
-  font-family: var(--font-mono);
+.tg-feat-eyebrow {
   font-size: 11px;
-  line-height: 1.2;
-  white-space: pre;
-  user-select: none;
-  color: var(--color-accent);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent-amber);
+}
+
+.tg-feat-date {
+  margin-left: 8px;
+  letter-spacing: 0.02em;
+  color: var(--color-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.tg-feat-title {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2vw, 28px);
+  line-height: 1.18;
+  color: var(--color-text-head) !important;
+  text-decoration: none !important;
+  text-wrap: balance;
+  background: none !important;
+
+  &:hover { color: var(--color-accent) !important; }
+}
+
+.tg-feat-desc {
+  margin: 0 !important;
+  font-family: var(--font-prose) !important;
+  font-size: 15.5px !important;
+  line-height: 1.5 !important;
+  color: var(--color-text-muted) !important;
+}
+
+.tg-feat-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 13px;
+
+  a {
+    color: var(--color-accent) !important;
+    text-decoration: none !important;
+    background: none !important;
+  }
+  a + a { color: var(--color-text-dim) !important; }
+  a:hover { color: var(--color-text-bright) !important; }
+}
+
+.tg-feat-picks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.tg-feat-pick {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 0 0;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+
+  &:hover { border-color: var(--color-border-hover); color: var(--color-text-bright); }
+  &[aria-pressed="true"] { border-color: var(--color-accent); color: var(--color-text-bright); }
+  &:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+}
+
+.tg-feat-pick-shot {
+  display: block;
+  width: 64px;
+  height: 42px;
+  overflow: hidden;
+  border-right: 1px solid var(--color-border);
+}
+
+.tg-feat-pick-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// ─── Lab (interactive artifacts) ─────────────────────────────────────────────
+// Each artifact is shown by a screenshot of itself. These are visual pieces;
+// a line of text could not say what a map or a 3D scene looks like.
+.tg-lab {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 26px 18px;
+  margin-top: 8px;
+}
+
+.tg-lab-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-decoration: none !important;
+  color: inherit !important;
+  background: none !important;
+
+  &:hover {
+    .tg-lab-shot { border-color: var(--color-accent); }
+    .tg-lab-title { color: var(--color-accent); }
+  }
+}
+
+.tg-lab-shot {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  margin-bottom: 10px;
+  transition: border-color 0.15s ease;
 }
 
 .tg-lab-title {
   color: var(--color-text-bright);
-  font-size: 15.5px;
+  font-size: 14.5px;
   font-family: var(--font-mono);
-  line-height: 1.45;
+  line-height: 1.4;
   transition: color 0.15s ease;
 }
 
-// type (and date once an artifact is finished) folded into the title line —
-// small and dimmed so it reads as a tag on the title, not a separate row.
+// type (and date once an artifact is finished), small and dimmed so it reads
+// as a tag on the title.
 .tg-lab-type {
-  margin-left: 8px;
+  margin-top: 3px;
   font-size: 11px;
   letter-spacing: 0.02em;
   color: var(--color-text-faint);
-  white-space: nowrap;
 }
 
 .tg-lab-mk {
@@ -688,11 +811,9 @@ footer {
   line-height: 1.5;
 }
 
-// kind colors drive the art glyph and the ▸ marker
-.tg-lab-row.k-hist .tg-lab-art,
-.tg-lab-row.k-hist .tg-lab-mk { color: var(--color-accent-lavender); }
-.tg-lab-row.k-ai .tg-lab-art,
-.tg-lab-row.k-ai .tg-lab-mk { color: var(--color-accent-amber-light); }
+// kind colors drive the ▸ marker
+.tg-lab-card.k-hist .tg-lab-mk { color: var(--color-accent-lavender); }
+.tg-lab-card.k-ai .tg-lab-mk { color: var(--color-accent-amber-light); }
 
 // ─── Right rail ──────────────────────────────────────────────────────────────
 // Rail panels stack from the top and the whole rail follows the reader: the
@@ -944,7 +1065,14 @@ button:focus-visible {
   .tg-pill { padding: 10px 13px; }
   .tg-pill-head { font-size: 17px; margin-bottom: 1px; }
   .tg-pill-name { font-size: 13.5px; }
-  .tg-lab { grid-template-columns: 1fr; }
+  .tg-lab { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
+  // Picture over caption once the two no longer fit side by side.
+  .tg-feat-item.is-on { grid-template-columns: minmax(0, 1fr); }
+  .tg-feat-media { border-right: 0; border-bottom: 1px solid var(--color-border); }
+  .tg-feat-cap { padding: 18px 16px; gap: 10px; }
+  .tg-feat-pick { grid-template-columns: minmax(0, 1fr); padding: 0; }
+  .tg-feat-pick-shot { width: 100%; height: auto; aspect-ratio: 16 / 10; border-right: 0; }
+  .tg-feat-pick-name { display: none; }
   .tg-post {
     grid-template-columns: 1fr;
     gap: 4px;
