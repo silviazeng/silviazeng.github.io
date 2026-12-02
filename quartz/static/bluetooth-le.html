@@ -140,7 +140,7 @@ button.lb:hover{border-color:color-mix(in srgb,var(--ink) 55%,transparent);backg
 .stk span{color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stk em{font-style:normal;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stk button.on em{color:var(--ink)}
-@media (max-width:1380px){.stk button{grid-template-columns:112px minmax(0,1fr) max-content}.blk b{font-size:12px}.blk small{font-size:11.5px}.blk{padding-left:6px;padding-right:5px}}
+@media (max-width:1380px){.stk button{grid-template-columns:112px minmax(0,1fr) max-content}.blk b{font-size:11.5px}.blk small{font-size:11px}.blk{padding-left:5px;padding-right:3px}.antb{flex-basis:58px}.feed{flex-basis:8px}.die{gap:3px;padding:5px}}
 
 /* PHY comparison */
 .cmp{display:flex;flex-direction:column;gap:5px}
@@ -222,8 +222,8 @@ button.lb:hover{border-color:color-mix(in srgb,var(--ink) 55%,transparent);backg
 .rd b{display:block;margin-top:3px;font:500 19px/1.3 var(--f-num);letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
 .big{height:46px;padding:0 14px;background:color-mix(in srgb,var(--accent) 13%,transparent);border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);border-radius:23px;font-size:14.5px;font-weight:600;color:var(--accent-hi)}
 .big:hover{background:color-mix(in srgb,var(--accent) 22%,transparent);border-color:var(--accent)}
-.big.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.big.on:hover{background:var(--accent-hi);border-color:var(--accent-hi)}
+.big.on{background:color-mix(in srgb,var(--accent) 30%,transparent);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--ink)}
+.big.on:hover{background:color-mix(in srgb,var(--accent) 38%,transparent)}
 .row2{display:flex;gap:8px}.row2 .big{flex:1}
 .status{font-size:14px;line-height:1.5;color:var(--ink3)}
 .tnote{display:flex;flex-direction:column;gap:8px}
@@ -424,7 +424,7 @@ const FM = '"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospac
 const themeKey = () => 'dark';
 /* Scene values that have no CSS counterpart. The set is a small photo studio: one soft overhead key that casts the shadows, a rim light from behind, and two gels that pool warm light on the device and cool light on the phone or TV. */
 const TH3 = {
-  dark: { sky: 0xaab4d0, gnd: 0x09090b, hemi: 0.13, sun: 0xfff6ea, sunI: 0.82, rim: 0xbfd4ff, rimI: 2.6, fill: 0xffd9b8, fillI: 0.1, gelA: 0xff8a3a, gelAI: 2.4, gelB: 0x5585ff, gelBI: 2.6, floor: 0x1f1f25, grid: [0x3c3c44, 0x26262c], gridO: 0.3, expo: 1.05, lead: 0xf4f1ea, glowA: 0xff8b3d, glowB: 0x5f8dff, glowO: 0.11, fxGlow: 0.75, add: true },
+  dark: { sky: 0xaab4d0, gnd: 0x09090b, hemi: 0.12, sun: 0xfff6ea, sunI: 0.72, rim: 0xbfd4ff, rimI: 1.5, fill: 0xffd9b8, fillI: 0.08, gelA: 0xff7a26, gelAI: 3.0, gelB: 0x4a7dff, gelBI: 3.6, poolO: 0.3, floor: 0x1f1f25, grid: [0x3c3c44, 0x26262c], gridO: 0.3, expo: 1.05, lead: 0xf4f1ea, glowA: 0xff8b3d, glowB: 0x5f8dff, glowO: 0.16, fxGlow: 0.75, add: true },
 };
 
 /* ================= content ================= */
@@ -549,14 +549,14 @@ const hemi = new T.HemisphereLight(0xffffff, 0x000000, 0.4); scene.add(hemi);
 const sun = new T.DirectionalLight(0xffffff, 1.2); sun.position.set(6.5, 8.5, 5); scene.add(sun, sun.target);
 sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 10; sun.shadow.bias = -0.0006;
 { const q = sun.shadow.camera; q.left = -11; q.right = 11; q.top = 8; q.bottom = -8; q.near = 1; q.far = 34; }
-const rim = new T.DirectionalLight(0xffffff, 1); rim.position.set(-4, 5, -8); scene.add(rim);
+const rim = new T.DirectionalLight(0xffffff, 1); rim.position.set(5, 5, -7); scene.add(rim);
 const fill = new T.DirectionalLight(0xffffff, 0.3); fill.position.set(-6, 2, 6); scene.add(fill);
 const gelA = new T.SpotLight(0xffffff, 1, 0, 0.6, 1, 0), gelB = new T.SpotLight(0xffffff, 1, 0, 0.6, 1, 0); scene.add(gelA, gelA.target, gelB, gelB.target);
 /* the floor fades into fog of exactly the backdrop color (--horizon), so the canvas blends into the CSS wall behind it */
 scene.fog = new T.Fog(0x000000, 7, 21);
 const floorM = new T.MeshLambertMaterial(); floorM.toneMapped = false;
 const floor = new T.Mesh(new T.CircleGeometry(70, 48), floorM); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-/* two studio environments for reflections: softboxes in a dark room, and a bright room with dark flags */
+/* a small studio environment for reflections: softboxes in a dark room */
 const ENV = { dark: null, light: null };
 try {
   if (renderer) {
@@ -568,7 +568,6 @@ try {
       const et = new T.CanvasTexture(ec); et.mapping = T.EquirectangularReflectionMapping; et.encoding = T.sRGBEncoding; const out = pm.fromEquirectangular(et).texture; et.dispose(); return out;
     };
     ENV.dark = mkEnv([[0, '#34343c'], [0.36, '#17171b'], [0.56, '#0a0a0c'], [1, '#050506']], [[30, 10, 170, 84, '#ffffff'], [312, 6, 46, 126, '#ffffff'], [426, 40, 62, 46, '#ffd2a3'], [232, 50, 22, 92, '#b3ccff']]);
-    ENV.light = null; void ([[0, '#ffffff'], [0.42, '#f4f2ee'], [0.56, '#c9c5bd'], [1, '#a29e96']], [[232, 0, 20, 132, '#4c4a46'], [470, 0, 22, 132, '#5a5854'], [120, 96, 60, 30, '#77746e']]);
     pm.dispose();
   }
 } catch (e) { ENV.dark = ENV.light = null; }
@@ -576,6 +575,9 @@ const glowTex = (() => { const c = document.createElement('canvas'); c.width = c
 const mkGlow = () => new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, toneMapped: false, fog: false }));
 /* colored haze on the back wall behind each device */
 const hazeA = mkGlow(), hazeB = mkGlow(); hazeA.scale.set(13, 9, 1); hazeB.scale.set(13, 9, 1); hazeA.renderOrder = hazeB.renderOrder = -1; scene.add(hazeA, hazeB);
+/* pools of colored light on the floor under each device */
+const mkPool = () => { const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, toneMapped: false, fog: false, blending: T.AdditiveBlending })); m.rotation.x = -Math.PI / 2; m.position.y = 0.01; m.scale.set(11, 8, 1); m.renderOrder = 1; return m; };
+const poolA = mkPool(), poolB = mkPool(); scene.add(poolA, poolB);
 let grid = null, TT = null, gelK = 1;
 function mkGrid(t) { if (grid) { scene.remove(grid); grid.geometry.dispose(); grid.material.dispose(); } grid = new T.GridHelper(70, 70, lin(t.grid[0]), lin(t.grid[1])); grid.position.y = 0.004; grid.material.transparent = true; grid.material.opacity = t.gridO; grid.material.depthWrite = false; grid.material.toneMapped = false; scene.add(grid); }
 /* materials whose color follows the theme: [material, key in TH3] */
@@ -585,16 +587,17 @@ function applyScene() {
   hemi.color.copy(lin(t.sky)); hemi.groundColor.copy(lin(t.gnd)); hemi.intensity = t.hemi; sun.color.copy(lin(t.sun)); sun.intensity = t.sunI; rim.color.copy(lin(t.rim)); rim.intensity = t.rimI; fill.color.copy(lin(t.fill)); fill.intensity = t.fillI;
   gelA.color.copy(lin(t.gelA)); gelB.color.copy(lin(t.gelB)); floorM.color.copy(lin(t.floor));
   scene.fog.color.copy(lin(parseInt(C.horizon.slice(1), 16))); scene.environment = ENV[themeKey()]; if (renderer) renderer.toneMappingExposure = t.expo;
-  hazeA.material.color.copy(lin(t.glowA)); hazeB.material.color.copy(lin(t.glowB));
+  hazeA.material.color.copy(lin(t.glowA)); hazeB.material.color.copy(lin(t.glowB)); poolA.material.color.copy(lin(t.glowA)); poolB.material.color.copy(lin(t.glowB));
   [hazeA, hazeB].concat(waves.map(w => w.s), flies.map(f => f.g)).forEach(s => { if (s.material.blending !== bl) { s.material.blending = bl; s.material.needsUpdate = true; } });
   mkGrid(t); TM.forEach(q => { q[0].color.copy(lin(t[q[1]])); });
 }
 /* per frame: keep the gels and haze over whatever is on stage, and fade the cool side out when the phone or TV is hidden */
 function gels(dt) {
   if (!TT) return; const s = SC[ST.dev], a = s.dev.g.position, b = s.peer.g.position; gelK = damp(gelK, s.peer.g.visible ? 1 : 0, dt, reduce ? 60 : 4);
-  gelA.position.set(a.x - 2.2, 6.5, -5); gelA.target.position.set(a.x + (ST.open ? 0.8 : 0), 0, 1.2); gelA.intensity = TT.gelAI;
-  gelB.position.set(b.x + 2.2, 6.5, b.z - 5); gelB.target.position.set(b.x, 0, b.z + 1.2); gelB.intensity = TT.gelBI * gelK;
+  gelA.position.set(a.x - 6, 3, 1.2); gelA.target.position.set(a.x + (ST.open ? 0.8 : 0), a.y, 0); gelA.intensity = TT.gelAI;
+  gelB.position.set(b.x + 6, 3, b.z + 1.2); gelB.target.position.set(b.x, b.y, b.z); gelB.intensity = TT.gelBI * gelK;
   hazeA.position.set(a.x + (ST.open ? 1 : 0), 2.6, -7); hazeA.material.opacity = TT.glowO; hazeB.position.set(b.x, 2.6, -7); hazeB.material.opacity = TT.glowO * gelK;
+  poolA.position.x = a.x + (ST.open ? 0.8 : 0); poolA.material.opacity = TT.poolO; poolB.position.set(b.x, 0.01, b.z); poolB.material.opacity = TT.poolO * gelK;
   const gl = s.dev.glow, base = 0.3 * clamp(ST.x * 4, 0, 1); if (gl) { gl[0].material.opacity = damp(gl[0].material.opacity, base + 0.6 * Math.max(HEAT.bb, HEAT.mcu), dt, 10); gl[1].material.opacity = damp(gl[1].material.opacity, base + 0.65 * HEAT.ant, dt, 10); }
 }
 
@@ -849,7 +852,7 @@ LB(routerTop, 'Wi-Fi router', { cls: 'wifi', vis: () => router.visible });
 const ringTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.shadowColor = '#fff'; x.shadowBlur = 16; x.strokeStyle = 'rgba(255,255,255,.3)'; x.lineWidth = 9; x.beginPath(); x.arc(128, 128, 104, 0, 6.3); x.stroke(); x.shadowBlur = 5; x.strokeStyle = '#fff'; x.lineWidth = 2.5; x.beginPath(); x.arc(128, 128, 104, 0, 6.3); x.stroke(); return new T.CanvasTexture(c); })();
 const waves = []; for (let i = 0; i < 22; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: ringTex, transparent: true, depthWrite: false, depthTest: false, opacity: 0, toneMapped: false, fog: false })); s.renderOrder = 4; s.visible = false; scene.add(s); waves.push({ s, t: 9, life: 1.3, max: 7 }); }
 const flies = []; for (let i = 0; i < 18; i++) { const m = new T.Mesh(new T.SphereGeometry(0.1, 14, 10), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthTest: false, toneMapped: false, fog: false })); m.visible = false; m.renderOrder = 5; scene.add(m); flies.push({ m, t: 9, dur: 0.6, a: new T.Vector3(), b: new T.Vector3(), ok: true, cb: null, col: '#fff' }); }
-flies.forEach(f => { f.g = mkGlow(); f.g.material.depthTest = false; f.g.scale.setScalar(0.85); f.g.renderOrder = 5; f.m.add(f.g); });
+flies.forEach(f => { f.g = mkGlow(); f.g.material.depthTest = false; f.g.scale.setScalar(0.6); f.g.renderOrder = 5; f.m.add(f.g); });
 const flyLbs = []; for (let i = 0; i < 5; i++) { const l = LB(null, '', { cls: 'fly', px: [0, -24], vis: () => !!l.f && l.f.t < l.f.dur }); l.f = null; flyLbs.push(l); }
 const _p = new T.Vector3();
 function P(who) { const s = SC[ST.dev]; const o = who === 'dev' ? s.dev.ant : who === 'peer' ? s.peer.rf : who === 'L' ? s.dev.L : who === 'R' ? s.dev.R : routerTop; o.getWorldPosition(_p); return _p; }
