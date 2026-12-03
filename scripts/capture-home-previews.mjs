@@ -70,12 +70,17 @@ const biLang = (pg) => click(pg, `label[for="tg-lang-${LANG}"]`)
 // film: scripted interaction for the looping preview; ends where it began.
 const PAGES = {
   ble: {
-    url: "bluetooth-le.html",
+    // ?shot=1 hides the page's overlays; view + clip frame the 3D stage alone at ~16:10.
+    url: "bluetooth-le.html?shot=1",
+    view: { width: 1400, height: 1250 },
+    clip: "#stage",
+    // The page takes the earbud apart on its own; wait for that to finish.
+    settle: 6000,
     film: async (pg) => {
-      await sweep(pg, "#sX", 0, 100, 2600)
-      await orbit(pg, "#gl", 260, 2200)
-      await orbit(pg, "#gl", -260, 1600)
-      await sweep(pg, "#sX", 100, 0, 1800)
+      await orbit(pg, "#gl", 240, 2000)
+      await orbit(pg, "#gl", -240, 1600)
+      await sweep(pg, "#sX", 100, 0, 2000)
+      await sweep(pg, "#sX", 0, 100, 2400)
     },
   },
   radio: {
@@ -127,12 +132,12 @@ const browser = await chromium.launch({
   ],
 })
 
-async function open(theme, video) {
+async function open(theme, video, view = VIEW) {
   const ctx = await browser.newContext({
-    viewport: VIEW,
+    viewport: view,
     deviceScaleFactor: 1,
     colorScheme: theme,
-    ...(video ? { recordVideo: { dir: video, size: VIEW } } : {}),
+    ...(video ? { recordVideo: { dir: video, size: view } } : {}),
   })
   if (process.env.THREE_LOCAL) {
     const body = fs.readFileSync(process.env.THREE_LOCAL)
@@ -148,7 +153,7 @@ for (const key of keys) {
   for (const theme of p.themed ? ["dark", "light"] : ["dark"]) {
     const name = p.themed ? `${key}-${theme}` : key
     const tmp = fs.mkdtempSync("/tmp/home-prev-")
-    const ctx = await open(theme, p.film ? tmp : null)
+    const ctx = await open(theme, p.film ? tmp : null, p.view)
     if (p.init) await ctx.addInitScript(p.init)
     const pg = await ctx.newPage()
     const t0 = Date.now()
@@ -156,7 +161,19 @@ for (const key of keys) {
     await wait(pg, 2500)
     if (p.setup) await p.setup(pg)
     await wait(pg, p.settle ?? 1500)
-    await pg.screenshot({ path: `${OUT}/${name}.jpg`, type: "jpeg", quality: 80 })
+    const box = p.clip ? await pg.locator(p.clip).first().boundingBox() : null
+    const clip = box && {
+      x: Math.round(box.x),
+      y: Math.round(box.y),
+      width: Math.floor(box.width / 2) * 2,
+      height: Math.floor(box.height / 2) * 2,
+    }
+    await pg.screenshot({
+      path: `${OUT}/${name}.jpg`,
+      type: "jpeg",
+      quality: 80,
+      ...(clip ? { clip } : {}),
+    })
     if (p.film) {
       const start = (Date.now() - t0) / 1000
       await p.film(pg)
@@ -176,7 +193,7 @@ for (const key of keys) {
         raw,
         // Software-rendered 3D films slowly; retime every loop to about LOOP seconds.
         "-vf",
-        `setpts=PTS/${Math.max(1, len / LOOP).toFixed(3)},scale=960:-2,fps=15`,
+        `${clip ? `crop=${clip.width}:${clip.height}:${clip.x}:${clip.y},` : ""}setpts=PTS/${Math.max(1, len / LOOP).toFixed(3)},scale=960:-2,fps=15`,
         "-an",
         "-c:v",
         "libx264",
