@@ -706,7 +706,8 @@ footer {
 
 .tg-feat-picks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  // One equal column per pick. No auto-fit here: with a zero minimum it asks
+  // for unlimited tracks, which Safari lays out wider than the row.
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: 10px;
@@ -715,6 +716,7 @@ footer {
 
 .tg-feat-pick {
   display: grid;
+  min-width: 0;
   grid-template-columns: 64px minmax(0, 1fr);
   align-items: center;
   gap: 10px;
