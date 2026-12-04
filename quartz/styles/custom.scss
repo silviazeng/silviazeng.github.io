@@ -748,7 +748,7 @@ footer {
   }
 }
 .tg-feat.is-cycling .tg-feat-pick[aria-pressed="true"]::after {
-  animation: tg-feat-dwell 9s linear forwards;
+  animation: tg-feat-dwell 5s linear forwards;
 }
 @keyframes tg-feat-dwell {
   to { transform: scaleX(1); }

@@ -1,5 +1,5 @@
 // Homepage featured slot: one piece on show at a time, its looping preview
-// matched to the site theme. It moves on to the next piece after each loop,
+// matched to the site theme. It moves on to the next piece every few seconds,
 // and holds while the reader hovers, focuses or leaves the tab.
 // Without JS the first piece's still stays up.
 document.addEventListener("nav", () => {
@@ -35,8 +35,8 @@ document.addEventListener("nav", () => {
     })
   }
 
-  // One loop of a preview is about nine seconds.
-  const DWELL = 9000
+  // Long enough to read the caption, short enough to feel like a carousel.
+  const DWELL = 5000
   let timer = 0
   let held = false
   const stop = () => {
