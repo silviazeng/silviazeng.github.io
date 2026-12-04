@@ -610,6 +610,10 @@ footer {
   height: 100%;
   object-fit: cover;
   object-position: top left;
+  // Quartz gives every img a 1rem vertical margin and rounded corners; inside
+  // a fixed frame that pushes the picture down and out of its box.
+  margin: 0;
+  border-radius: 0;
 }
 :root[saved-theme="light"] .tg-shot-dark,
 :root:not([saved-theme="light"]) .tg-shot-light { display: none; }
