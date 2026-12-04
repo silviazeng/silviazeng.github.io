@@ -732,6 +732,26 @@ footer {
   &:hover { border-color: var(--color-border-hover); color: var(--color-text-bright); }
   &[aria-pressed="true"] { border-color: var(--color-accent); color: var(--color-text-bright); }
   &:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+
+  // Progress line: fills while the slot waits to move on to the next piece.
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 100%;
+    height: 2px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+}
+.tg-feat.is-cycling .tg-feat-pick[aria-pressed="true"]::after {
+  animation: tg-feat-dwell 9s linear forwards;
+}
+@keyframes tg-feat-dwell {
+  to { transform: scaleX(1); }
 }
 
 .tg-feat-pick-shot {

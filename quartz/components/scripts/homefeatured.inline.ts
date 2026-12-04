@@ -1,5 +1,7 @@
 // Homepage featured slot: one piece on show at a time, its looping preview
-// matched to the site theme. Without JS the first piece's still stays up.
+// matched to the site theme. It moves on to the next piece after each loop,
+// and holds while the reader hovers, focuses or leaves the tab.
+// Without JS the first piece's still stays up.
 document.addEventListener("nav", () => {
   const root = document.querySelector<HTMLElement>(".tg-feat")
   if (!root) return
@@ -14,7 +16,7 @@ document.addEventListener("nav", () => {
   const theme = () =>
     document.documentElement.getAttribute("saved-theme") === "light" ? "light" : "dark"
 
-  const sync = () => {
+  const sync = (restart = false) => {
     items.forEach((item, i) => {
       const on = i === current
       item.classList.toggle("is-on", on)
@@ -28,22 +30,67 @@ document.addEventListener("nav", () => {
       // Only the piece on show fetches its video, and only in the live theme.
       const src = video.dataset[theme()]
       if (src && video.getAttribute("src") !== src) video.setAttribute("src", src)
+      else if (restart) video.currentTime = 0
       video.play().catch(() => {})
     })
   }
 
+  // One loop of a preview is about nine seconds.
+  const DWELL = 9000
+  let timer = 0
+  let held = false
+  const stop = () => {
+    window.clearTimeout(timer)
+    root.classList.remove("is-cycling")
+  }
+  const start = () => {
+    stop()
+    if (still || held || document.hidden || items.length < 2) return
+    // Restart the progress line on the active pick.
+    void root.offsetWidth
+    root.classList.add("is-cycling")
+    timer = window.setTimeout(() => {
+      current = (current + 1) % items.length
+      sync(true)
+      start()
+    }, DWELL)
+  }
+  const hold = () => {
+    held = true
+    stop()
+  }
+  const release = () => {
+    held = false
+    start()
+  }
+  const onVisibility = () => (document.hidden ? stop() : start())
+  root.addEventListener("pointerenter", hold)
+  root.addEventListener("pointerleave", release)
+  root.addEventListener("focusin", hold)
+  root.addEventListener("focusout", release)
+  document.addEventListener("visibilitychange", onVisibility)
+
   const handlers = picks.map((pick, i) => {
     const onClick = () => {
       current = i
-      sync()
+      sync(true)
+      start()
     }
     pick.addEventListener("click", onClick)
     return () => pick.removeEventListener("click", onClick)
   })
-  document.addEventListener("themechange", sync)
+  const onTheme = () => sync()
+  document.addEventListener("themechange", onTheme)
   window.addCleanup(() => {
+    stop()
     handlers.forEach((off) => off())
-    document.removeEventListener("themechange", sync)
+    root.removeEventListener("pointerenter", hold)
+    root.removeEventListener("pointerleave", release)
+    root.removeEventListener("focusin", hold)
+    root.removeEventListener("focusout", release)
+    document.removeEventListener("visibilitychange", onVisibility)
+    document.removeEventListener("themechange", onTheme)
   })
   sync()
+  start()
 })
