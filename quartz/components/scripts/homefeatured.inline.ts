@@ -45,7 +45,7 @@ document.addEventListener("nav", () => {
   }
   const start = () => {
     stop()
-    if (still || held || document.hidden || items.length < 2) return
+    if (held || document.hidden || items.length < 2) return
     // Restart the progress line on the active pick.
     void root.offsetWidth
     root.classList.add("is-cycling")
@@ -55,19 +55,34 @@ document.addEventListener("nav", () => {
       start()
     }, DWELL)
   }
-  const hold = () => {
+  // Only a mouse resting on the slot or keyboard focus holds it. Touch never
+  // does: a finger leaves no reliable "leave" event, so a tap or a scroll
+  // would stop the rotation for good.
+  const hold = (e: PointerEvent) => {
+    if (e.pointerType !== "mouse") return
     held = true
     stop()
   }
-  const release = () => {
+  const release = (e: PointerEvent) => {
+    if (e.pointerType !== "mouse") return
+    held = false
+    start()
+  }
+  const focusHold = (e: FocusEvent) => {
+    if (!(e.target as HTMLElement).matches(":focus-visible")) return
+    held = true
+    stop()
+  }
+  const focusRelease = () => {
+    if (!held || root.matches(":hover")) return
     held = false
     start()
   }
   const onVisibility = () => (document.hidden ? stop() : start())
   root.addEventListener("pointerenter", hold)
   root.addEventListener("pointerleave", release)
-  root.addEventListener("focusin", hold)
-  root.addEventListener("focusout", release)
+  root.addEventListener("focusin", focusHold)
+  root.addEventListener("focusout", focusRelease)
   document.addEventListener("visibilitychange", onVisibility)
 
   const handlers = picks.map((pick, i) => {
@@ -86,8 +101,8 @@ document.addEventListener("nav", () => {
     handlers.forEach((off) => off())
     root.removeEventListener("pointerenter", hold)
     root.removeEventListener("pointerleave", release)
-    root.removeEventListener("focusin", hold)
-    root.removeEventListener("focusout", release)
+    root.removeEventListener("focusin", focusHold)
+    root.removeEventListener("focusout", focusRelease)
     document.removeEventListener("visibilitychange", onVisibility)
     document.removeEventListener("themechange", onTheme)
   })
