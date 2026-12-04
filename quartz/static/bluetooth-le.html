@@ -1013,11 +1013,13 @@ function drawLanes() {
   c.beginPath(); c.moveTo(L, base + 0.5); c.lineTo(R, base + 0.5); c.stroke();
   for (const m of S.marks) { const x = Math.round(X(m.t)) + 0.5; if (x < L || x > R) continue; c.strokeStyle = '#25211b'; c.setLineDash([3, 3]); c.lineWidth = 1; c.beginPath(); c.moveTo(x, c0); c.lineTo(x, c1); c.stroke(); c.setLineDash([]); c.fillStyle = '#25211b'; c.textAlign = x > R - 60 ? 'right' : 'left'; c.fillText(m.tx, x + (x > R - 60 ? -5 : 5), c0 + 10); }
   c.restore();
+  /* longest wording that fits the given width */
+  const fitT = (opts, w) => opts.find(t => c.measureText(t).width <= w) || opts[opts.length - 1];
   const capt = (t, y, col) => { c.textAlign = 'left'; const tw = c.measureText(t).width; c.fillStyle = 'rgba(245,240,229,.85)'; c.fillRect(L + 4, y - 9, tw + 10, 18); c.fillStyle = col; c.fillText(t, L + 9, y); };
   if (S.wl) capt(S.wl[0], S.wl[1], C.wifi);
-  capt('In the air: frequency runs vertically, 2402 to 2480 MHz', a0 + 12, C.ink2); capt(DV[ST.dev].chipL, c0 + 11, C.ok);
+  capt(fitT(['In the air: frequency runs vertically, 2402 to 2480 MHz', 'Frequency runs vertically, 2402 to 2480 MHz', 'Frequency, 2402 to 2480 MHz', '2402 to 2480 MHz'], R - L - 22), a0 + 12, C.ink2); capt(DV[ST.dev].chipL, c0 + 11, C.ok);
   c.textAlign = 'right'; c.fillStyle = C.ink3; c.fillText('Radio ≈ 6 mA', L - 8, yI(6) + 4); if (base - yI(6) > 44) c.fillText('CPU ≈ 3 mA', L - 8, yI(3)); c.fillText('Sleep ≈ 2 µA', L - 8, base - 4);
-  c.textAlign = 'left'; c.fillText('1 s ago', L, H - 9); c.textAlign = 'right'; c.fillStyle = C.ink; c.fillText('Now', R, H - 9); c.textAlign = 'center'; c.fillStyle = C.ink3; c.fillText('1 s of real time, slowed down 8×', (L + R) / 2, H - 9);
+  c.textAlign = 'left'; c.fillText('1 s ago', L, H - 9); c.textAlign = 'right'; c.fillStyle = C.ink; c.fillText('Now', R, H - 9); c.textAlign = 'center'; c.fillStyle = C.ink3; { const gap = R - L - c.measureText('1 s ago').width - c.measureText('Now').width - 28, mid = fitT(['1 s of real time, slowed down 8×', 'slowed down 8×', '8× slower', ''], gap); if (mid) c.fillText(mid, L + c.measureText('1 s ago').width + 14 + gap / 2, H - 9); }
 }
 function laneLegend() {
   const d = DV[ST.dev], b = BE[ST.i], it = [[C.dev, d.N + ' sends'], [C.peer, d.P + ' sends']];

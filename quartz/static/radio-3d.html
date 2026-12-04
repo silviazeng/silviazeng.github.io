@@ -912,7 +912,7 @@ const chBand = (function(){
       const z1 = ZF(0), z2 = ZF(HARM[HARM.length - 1] * st.rate);
       root.add(tube(V(7.4, -.9, z1), V(7.4, -.9, z2), .07, C.bad));
       root.add(line([V(7.4, -.9, z1), V(6.7, -.9, z1)], C.bad)); root.add(line([V(7.4, -.9, z2), V(6.7, -.9, z2)], C.bad));
-      addLabel(T('带宽', 'Bandwidth'), C.bad, .58, 8.3, -.2, (z1 + z2) / 2);
+      addLabel(T('带宽', 'Bandwidth'), C.bad, .58, 8.1, -1.35, (z1 + z2) / 2);
     },
     tick(t){
       const s = t * .05, r = st.rate * 1.5;
